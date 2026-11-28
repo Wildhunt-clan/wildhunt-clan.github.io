@@ -517,152 +517,19 @@ function tableFilter(id, tbodyId, cols){
   const trs = $(tbodyId).querySelectorAll('tr');
   trs.forEach(tr => { tr.style.display = tr.textContent.toLowerCase().includes(q)? '' : 'none'; });
 }
-/* ---------- тир-лист оружия ---------- */
-const WTIERS = ['S++','S+','S','A','B','C','D'];
-let WTP = {tier: LS.get('wTier','Все'), q:''};
-let WT_RATE = {};
-function wSetTier(t){ WTP.tier=t; LS.set('wTier',t); wRefresh(); }
-function wSetQ(){ const el=document.getElementById('wtq'); WTP.q = el?el.value:''; wRefresh(); }
-function wFilterList(){
-  const q = (WTP.q||'').toLowerCase();
-  const list = D.data.weapons.map(w=>{
-    const r = WT_RATE[gsNorm(w.name)];
-    return {w, tier:(r&&r.tier)||'—', score:(r&&typeof r.score==='number')?r.score:-1, who:(r&&r.who)||'', note:(r&&r.note)||''};
-  }).filter(r=>{
-    if(WTP.tier!=='Все' && r.tier!==WTP.tier) return false;
-    if(q){
-      const s = (r.w.name+' '+r.w.faction+' '+r.w.rarity+' '+r.w.effect+' '+r.who+' '+r.note).toLowerCase();
-      if(s.indexOf(q)<0) return false;
-    }
-    return true;
-  });
-  list.sort((a,b)=> (b.score-a.score) || a.w.name.localeCompare(b.w.name,'ru'));
-  return list;
-}
-function wChips(){
-  const counts = {};
-  D.data.weapons.forEach(w=>{ const r=WT_RATE[gsNorm(w.name)]; if(r) counts[r.tier]=(counts[r.tier]||0)+1; });
-  return ['Все'].concat(WTIERS).map(t=>{
-    const on = (WTP.tier===t)?' on':'';
-    const col = D.tiersMeta[t]||'var(--gold)';
-    const style = (t==='Все')?'':' style="color:'+col+';border-color:'+col+'55"';
-    const n = (t==='Все')?D.data.weapons.length:(counts[t]||0);
-    return '<button class="'+on+'"'+style+' onclick="wSetTier(\''+t+'\')">'+t+' <span class="n">'+n+'</span></button>';
-  }).join('');
-}
-function wRowsHtml(list){
-  return list.map(r=>`<tr class="trow" onclick="wToggle(this)">
-        <td>${r.tier==='—'?'<span class="muted">—</span>':tierBadge(r.tier)}</td>
-        <td>${r.score>=0?`<b style="color:var(--gold2)">${String(r.score).replace('.',',')}</b>`:'<span class="muted">—</span>'}</td>
-        <td><b>${esc(r.w.name)}</b></td>
-        <td><span class="r-${esc({'Легендарное':'Легендарный','Эпическое':'Эпический','Редкое':'Редкий'}[r.w.rarity]||r.w.rarity)} tag">${esc(r.w.rarity)}</span></td>
-        <td>${esc(r.w.faction)}</td>
-        <td>${esc(r.who)}</td>
-      </tr>
-      <tr class="impdetail" style="display:none"><td colspan="6">
-        <div style="color:var(--gold2);font-weight:700;margin-bottom:4px">${esc(r.w.name)} — эффект</div>
-        <div>${esc(r.w.effect)}</div>
-        ${r.note?`<div class="muted" style="margin-top:4px">Кому и куда: ${esc(r.note)}</div>`:''}
-      </td></tr>`).join('');
-}
-function wToggle(tr){
-  const det = tr.nextElementSibling;
-  if(det) det.style.display = (det.style.display==='none')?'':'none';
-}
-function wRefresh(){
-  const list = wFilterList();
-  const tb = document.getElementById('wtierBody');
-  if(tb) tb.innerHTML = wRowsHtml(list);
-  const cnt = document.getElementById('wTierCnt');
-  if(cnt) cnt.textContent = '('+list.length+')';
-  const chips = document.getElementById('wTierChips');
-  if(chips) chips.innerHTML = wChips();
-}
-function renderWeaponTier(){
-  if(WTP.tier!=='Все' && WTIERS.indexOf(WTP.tier)<0) WTP.tier='Все';
-  $('#w-tier').innerHTML = `
-  <div class="panel">
-    <h3>Тир-лист оружия <span class="muted" id="wTierCnt">(${wFilterList().length})</span></h3>
-    <div class="toolrow">
-      <input id="wtq" placeholder="Поиск: оружие, фракция, кому…" style="min-width:260px" value="${esc(WTP.q)}" oninput="wSetQ()">
-    </div>
-    <div class="subtabs" id="wTierChips">${wChips()}</div>
-    <div style="overflow-x:auto;max-height:60vh;overflow-y:auto"><table>
-      <thead><tr><th>Тир</th><th>Балл</th><th>Оружие</th><th>Редкость</th><th>Фракция</th><th>Кому и куда</th></tr></thead>
-      <tbody id="wtierBody">${wRowsHtml(wFilterList())}</tbody></table></div>
-    <div class="muted" style="margin-top:8px">Клик по строке — раскрыть эффект и примечание. Данные подтягиваются из клановой таблицы.</div>
-  </div>`;
-}
-const W_SHEETS = ['Оружие','Тир-лист оружия','оружие','Тиры оружия','Weapon','Weapons'];
-let wSheetDone = false;
-function wApply(rows){
-  try{
-    if(!rows || rows.length<2) return false;
-    let hi=-1;
-    for(let i=0;i<Math.min(rows.length,10);i++){
-      const r=rows[i].map(gsNorm);
-      if(r.some(x=>x.indexOf('тир')>=0) && r.some(x=>x.indexOf('назван')>=0||x.indexOf('оруж')>=0)){ hi=i; break; }
-    }
-    if(hi<0) return false;
-    const H=rows[hi].map(gsNorm);
-    const pick=(names)=>{ for(const n of names){ const i=H.findIndex(h=>h.indexOf(n)>=0); if(i>=0) return i; } return -1; };
-    const cName=pick(['назван','оружие']);
-    const cTier=pick(['тир']);
-    const cScore=pick(['балл','score','рейтинг','оценка']);
-    const cWho=pick(['кому','куда','назнач','примечан','комментар']);
-    if(cName<0||cTier<0) return false;
-    let applied=0;
-    for(let i=hi+1;i<rows.length;i++){
-      const r=rows[i];
-      const name=(r[cName]||'').trim();
-      const tier=((r[cTier]||'').trim()).toUpperCase();
-      if(!name || !tier) continue;
-      const key=gsNorm(name);
-      const score = cScore>=0 ? parseFloat((r[cScore]||'').replace(',','.')) : NaN;
-      const who = cWho>=0 ? (r[cWho]||'').trim() : '';
-      const prev = WT_RATE[key];
-      WT_RATE[key] = {tier, score:isNaN(score)?(prev?prev.score:-1):score, who:who||(prev?prev.who:''), note:prev?prev.note:''};
-      applied++;
-    }
-    return applied>0;
-  }catch(e){ console.warn('WS: ошибка применения', e); return false; }
-}
-function wLoad(){
-  if(wSheetDone || !window.fetch) return;
-  const tryUrl = (name, cb) => {
-    const u = 'https://docs.google.com/spreadsheets/d/'+GS_ID+'/gviz/tq?tqx=out:csv&sheet='+encodeURIComponent(name);
-    fetch(u).then(r=> r.ok ? r.text() : Promise.reject(new Error('http '+r.status))).then(t=>{
-      if(!t || t.length<30) throw new Error('empty');
-      cb(gsParseCSV(t));
-    }).catch(()=>cb(null));
-  };
-  let i=0;
-  (function next(){
-    if(i>=W_SHEETS.length) return;
-    const name = W_SHEETS[i++];
-    tryUrl(name, rows=>{
-      if(rows && wApply(rows)){ wSheetDone = true; if(document.getElementById('w-tier')) renderWeaponTier(); }
-      else next();
-    });
-  })();
-}
-
 function renderWeapons(){
   $('#sub-weapons').innerHTML = `
-  <div id="w-tier"></div>
   <div class="panel">
     <h3>Оружие (${D.data.weapons.length})</h3>
     <div class="toolrow"><input id="wq" placeholder="Поиск: название, фракция, эффект…" style="min-width:300px" oninput="tableFilter('#wq','#wtbody')"></div>
     <div style="overflow-x:auto;max-height:64vh;overflow-y:auto">
-    <table id="wt"><thead><tr><th>Тир</th><th>Название</th><th>Редкость</th><th>Фракция</th><th>КД</th><th>Уровни 1→6</th><th>Локация</th><th>Эффект</th></tr></thead>
-    <tbody id="wtbody">${D.data.weapons.map(w=>{ const r=WT_RATE[gsNorm(w.name)]; return `<tr>
-      <td>${(r&&r.tier)?tierBadge(r.tier):'<span class="muted">—</span>'}</td>
+    <table id="wt"><thead><tr><th>Название</th><th>Редкость</th><th>Фракция</th><th>КД</th><th>Уровни 1→6</th><th>Локация</th><th>Эффект</th></tr></thead>
+    <tbody id="wtbody">${D.data.weapons.map(w=>`<tr>
       <td><b>${esc(w.name)}</b></td>
       <td><span class="r-${esc({'Легендарное':'Легендарный','Эпическое':'Эпический','Редкое':'Редкий'}[w.rarity]||w.rarity)} tag">${esc(w.rarity)}</span></td>
       <td>${esc(w.faction)}</td><td>${esc(w.cd)}</td><td class="muted">${esc(w.levels)}</td><td>${esc(w.loc)}</td><td>${esc(w.effect)}</td>
-    </tr>`;}).join('')}</tbody></table></div>
+    </tr>`).join('')}</tbody></table></div>
   </div>`;
-  renderWeaponTier();
 }
 function renderSets(){
   $('#sub-sets').innerHTML = `
@@ -1386,7 +1253,7 @@ function gsApply(rows){
 function loadGS(){
   try{
     const c = LS.get('gsCache', null);
-    if(c && c.data && Date.now() - (c.t||0) < 600000){ gsApply(c.data); wLoad(); return; }
+    if(c && c.data && Date.now() - (c.t||0) < 600000){ gsApply(c.data); return; }
     const urls = [
       'https://docs.google.com/spreadsheets/d/'+GS_ID+'/gviz/tq?tqx=out:csv',
       'https://docs.google.com/spreadsheets/d/'+GS_ID+'/export?format=csv'
@@ -1397,12 +1264,190 @@ function loadGS(){
         if(!t || t.length<50) throw new Error('empty');
         const rows = gsParseCSV(t);
         LS.set('gsCache', {t: Date.now(), data: rows});
-        gsApply(rows); wLoad();
+        gsApply(rows);
       }).catch(()=> tryNext(i+1));
     })(0);
   }catch(e){ console.warn('GS: сбой загрузчика', e); }
 }
 initNav(); initBrand(); renderHome(); loadGS();
 </script>
+
+<script>
+/* ---------- тир-лист оружия ---------- */
+let WEAP_RATE = {};
+const WEAP_TIERS = ['S+','S','A','B','C','D'];
+let WF = {tier: LS.get('weapTier','Все'), q:''};
+
+function weapSetTab(i){
+  LS.set('weapSub',i);
+  const d=document.getElementById('weap-desc'), t=document.getElementById('weap-tier');
+  if(d) d.style.display = (i===0)?'block':'none';
+  if(t) t.style.display = (i===1)?'block':'none';
+  subsMark($('#weapSubTabs'),i);
+  if(i===1) renderWeapTier(); else renderWeapDesc();
+}
+function weapSetTier(t){ WF.tier=t; LS.set('weapTier',t); weapRefresh(); }
+function weapSetQ(){ WF.q = document.getElementById('wptq').value; weapRefresh(); }
+function weapFilterList(){
+  const q = WF.q.toLowerCase();
+  return D.data.weapons
+    .map(w=>({w, r:WEAP_RATE[gsNorm(w.name)]}))
+    .filter(x=>x.r)
+    .filter(x=>{
+      if(WF.tier!=='Все' && x.r.tier!==WF.tier) return false;
+      if(!q) return true;
+      const hay = (x.w.name+' '+x.w.rarity+' '+x.w.faction+' '+(x.r.who||'')+' '+(x.r.note||'')).toLowerCase();
+      return hay.indexOf(q)>=0;
+    })
+    .sort((a,b)=>(b.r.score-a.r.score));
+}
+function weapRefresh(){
+  const list = weapFilterList();
+  const tb = document.getElementById('weapTBody');
+  if(tb) tb.innerHTML = weapRowsHtml(list);
+  const cnt = document.getElementById('weapCnt');
+  if(cnt) cnt.textContent = '('+list.length+')';
+}
+function weapRowsHtml(list){
+  const fmt = v => String(v).replace('.',',');
+  return list.map(x=>`<tr class="trow" onclick="weapToggle(this)">
+        <td>${tierBadge(x.r.tier)}</td>
+        <td><b style="color:var(--gold2)">${fmt(x.r.score)}</b></td>
+        <td><b>${esc(x.w.name)}</b>${x.r.note?' <span class="pill">заметка</span>':''}</td>
+        <td><span class="r-${esc({'Легендарное':'Легендарный','Эпическое':'Эпический','Редкое':'Редкий'}[x.w.rarity]||x.w.rarity)} tag">${esc(x.w.rarity)}</span></td>
+        <td>${esc(x.w.faction)}</td>
+        <td>${esc(x.r.who||'')}</td>
+      </tr>
+      <tr class="impdetail" style="display:none"><td colspan="6">
+        <div style="color:var(--gold2);font-weight:700;margin-bottom:4px">${esc(x.w.name)} — эффект</div>
+        <div>${esc(x.w.effect)}</div>
+        ${x.r.note?`<div class="muted" style="margin-top:4px">Примечание: ${esc(x.r.note)}</div>`:''}
+      </td></tr>`).join('');
+}
+function weapToggle(tr){
+  const det = tr.nextElementSibling;
+  if(det) det.style.display = (det.style.display==='none') ? '' : 'none';
+}
+function weapCounts(){
+  const c={};
+  D.data.weapons.forEach(w=>{ const r=WEAP_RATE[gsNorm(w.name)]; if(r) c[r.tier]=(c[r.tier]||0)+1; });
+  return c;
+}
+function renderWeapTier(){
+  if(WF.tier!=='Все' && WEAP_TIERS.indexOf(WF.tier)<0) WF.tier='Все';
+  const counts = weapCounts();
+  const total = Object.values(counts).reduce((s,v)=>s+v,0);
+  const chips = ['Все'].concat(WEAP_TIERS).map(t=>{
+    const on = (WF.tier===t) ? ' on' : '';
+    const col = D.tiersMeta[t] || 'var(--gold)';
+    const style = (t==='Все') ? '' : ' style="color:'+col+';border-color:'+col+'55"';
+    const n = (t==='Все') ? total : (counts[t]||0);
+    return '<button class="'+on+'"'+style+' onclick="weapSetTier(\''+t+'\')">'+t+' <span class="n">'+n+'</span></button>';
+  }).join('');
+  const list = weapFilterList();
+  $('#weap-tier').innerHTML = `
+  <div class="panel">
+    <h3>Тир-лист оружия <span class="muted" id="weapCnt">(${list.length})</span></h3>
+    <div class="toolrow">
+      <input id="wptq" placeholder="Поиск: оружие, фракция, кому…" style="min-width:260px" value="${esc(WF.q)}" oninput="weapSetQ()">
+    </div>
+    <div class="subtabs">${chips}</div>
+    ${total ? `
+    <div style="overflow-x:auto;max-height:64vh;overflow-y:auto"><table>
+      <thead><tr><th>Тир</th><th>Балл</th><th>Оружие</th><th>Редкость</th><th>Фракция</th><th>Кому и куда</th></tr></thead>
+      <tbody id="weapTBody">${weapRowsHtml(list)}</tbody></table></div>
+    <div class="muted" style="margin-top:8px">Клик по строке — раскрыть эффект оружия и примечание.</div>`
+    : `
+    <div class="muted" style="margin-top:10px">Данные тир-листа оружия пока не загружены. Панель сама ищет вкладку с тирами в таблице (Оружие, Тир-лист оружия, Оружие тир…). Если она называется иначе — напишите точное название вкладки, и оно будет вписано в загрузчик.</div>`}
+  </div>`;
+}
+function weapApply(rows){
+  try{
+    if(!rows || !rows.length) return false;
+    let hi=-1;
+    for(let i=0;i<Math.min(rows.length,10);i++){
+      const r=rows[i].map(gsNorm);
+      const hasTier = r.some(x=>x.indexOf('тир')>=0||x.indexOf('tier')>=0);
+      const hasScore = r.some(x=>x.indexOf('балл')>=0||x.indexOf('score')>=0||x.indexOf('рейтинг')>=0);
+      const hasName = r.some(x=>x.indexOf('оружие')>=0||x.indexOf('назван')>=0||x.indexOf('weapon')>=0||x.indexOf('импринт')>=0);
+      if(hasTier && (hasScore||hasName)){ hi=i; break; }
+    }
+    if(hi<0) return false;
+    const H=rows[hi].map(gsNorm);
+    const pick=(names)=>{ for(const n of names){ const i=H.findIndex(h=>h.indexOf(n)>=0); if(i>=0) return i; } return -1; };
+    const cName=pick(['оружие','weapon','назван','импринт']);
+    const cTier=pick(['тир']);
+    const cScore=pick(['балл','score','рейтинг']);
+    const cWho=pick(['кому','куда','назначен','герой',' whom']);
+    const cNote=pick(['примеч','заметк','коммент']);
+    const byName={};
+    D.data.weapons.forEach(w=>{ byName[gsNorm(w.name)]=w; });
+    let applied=0;
+    for(let i=hi+1;i<rows.length;i++){
+      const r=rows[i];
+      const name=cName>=0?(r[cName]||''):'';
+      const tier=((cTier>=0?(r[cTier]||''):'')).trim().toUpperCase();
+      const scoreS=((cScore>=0?(r[cScore]||''):'')).trim();
+      if(!name && !tier) continue;
+      const w = name ? byName[gsNorm(name)] : null;
+      if(!w) continue;
+      const score=parseFloat(scoreS.replace(',','.'));
+      WEAP_RATE[gsNorm(w.name)] = {
+        tier: tier || 'D',
+        score: isNaN(score) ? 0 : score,
+        who: cWho>=0?(r[cWho]||''):'',
+        note: cNote>=0?(r[cNote]||''):''
+      };
+      applied++;
+    }
+    return applied>0;
+  }catch(e){ console.warn('WeapGS: ошибка разбора', e); return false; }
+}
+function loadWeapGS(){
+  try{
+    const c = LS.get('weapGsCache', null);
+    if(c && c.rows && Date.now()-(c.t||0) < 600000){ weapApply(c.rows); return; }
+    const names = ['Оружие','оружие','Тир-лист оружия','Оружие тир','Тиры оружия','weapon','Weapon','Weapon Tier','Оружие (тир)','Тирлист оружия'];
+    const urls = names.map(n=>
+      'https://docs.google.com/spreadsheets/d/'+GS_ID+'/gviz/tq?tqx=out:csv&sheet='+encodeURIComponent(n)
+    );
+    (function tryNext(i){
+      if(i>=urls.length){ if(curGear===0 && LS.get('weapSub',0)===1) renderWeapTier(); return; }
+      fetch(urls[i]).then(r=> r.ok ? r.text() : Promise.reject(new Error('http '+r.status))).then(t=>{
+        if(!t || t.length<50) throw new Error('empty');
+        const rows = gsParseCSV(t);
+        if(weapApply(rows)){ LS.set('weapGsCache', {t: Date.now(), rows: rows}); if(LS.get('weapSub',0)===1) renderWeapTier(); }
+        else tryNext(i+1);
+      }).catch(()=> tryNext(i+1));
+    })(0);
+  }catch(e){ console.warn('WeapGS: сбой загрузчика', e); }
+}
+function renderWeapons(){
+  $('#sub-weapons').innerHTML = `
+    <div class="subtabs" id="weapSubTabs">
+      <button onclick="weapSetTab(0)">Описания</button>
+      <button onclick="weapSetTab(1)">Тир-лист</button>
+    </div>
+    <div id="weap-desc" class="subpane"></div>
+    <div id="weap-tier" class="subpane" style="display:none"></div>`;
+  weapSetTab(LS.get('weapSub',0));
+}
+function renderWeapDesc(){
+  $('#weap-desc').innerHTML = `
+  <div class="panel">
+    <h3>Оружие (${D.data.weapons.length})</h3>
+    <div class="toolrow"><input id="wq" placeholder="Поиск: название, фракция, эффект…" style="min-width:300px" oninput="tableFilter('#wq','#wtbody')"></div>
+    <div style="overflow-x:auto;max-height:64vh;overflow-y:auto">
+    <table id="wt"><thead><tr><th>Название</th><th>Редкость</th><th>Фракция</th><th>КД</th><th>Уровни 1→6</th><th>Локация</th><th>Эффект</th></tr></thead>
+    <tbody id="wtbody">${D.data.weapons.map(w=>`<tr>
+      <td><b>${esc(w.name)}</b></td>
+      <td><span class="r-${esc({'Легендарное':'Легендарный','Эпическое':'Эпический','Редкое':'Редкий'}[w.rarity]||w.rarity)} tag">${esc(w.rarity)}</span></td>
+      <td>${esc(w.faction)}</td><td>${esc(w.cd)}</td><td class="muted">${esc(w.levels)}</td><td>${esc(w.loc)}</td><td>${esc(w.effect)}</td>
+    </tr>`).join('')}</tbody></table></div>
+  </div>`;
+}
+setTimeout(loadWeapGS, 1500);
+</script>
+
 <script src="gs.js?v=6"></script></body>
 </html>
