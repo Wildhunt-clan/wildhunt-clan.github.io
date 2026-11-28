@@ -1081,7 +1081,7 @@ function bossCard(b){
   <div class="notesbox"><h4>Заметки клана</h4><textarea id="nt-${b.id}" placeholder="Тактика, тайминги, кто что держит...">${esc(LS.get('note_'+b.id,''))}</textarea></div></div>`;
 }
 /* ===== Тир-лист оружия (онлайн из Google Таблицы) ===== */
-let WPN_ONLINE=null, wSub=0;
+let WPN_ONLINE=null, wSub=0, WPN_GS_INFO='';
 let WPF={q:(LS.get('wpQ','')||''),tier:(LS.get('wpTier','Все')||'Все'),rar:(LS.get('wpRare','Все')||'Все'),who:(LS.get('wpWho','Все')||'Все'),vs:(LS.get('wpVs','Все')||'Все'),sort:(LS.get('wpSort','best')||'best')};
 const WPN_TIERS=['S','A','B','C','D'];
 let WPN_RU2EN=null;
@@ -1201,7 +1201,7 @@ function renderWpnTier(){
     <div style="overflow-x:auto;max-height:64vh;overflow-y:auto"><table>
       <thead><tr><th>Тир</th><th>Балл</th><th>Оружие</th><th>Редкость</th><th>Кому</th><th>Против кого</th></tr></thead>
       <tbody id="wpTBody">${wpRowsHtml(wpList())}</tbody></table></div>
-    <div class="muted" style="margin-top:8px">Клик по строке — раскрыть эффект оружия и примечание. Источник: ${WPN_ONLINE?'Google Таблица · вкладка «Оружие» (онлайн)':'встроенные оценки (таблица недоступна)'}.</div>
+    <div class="muted" style="margin-top:8px">Клик по строке — раскрыть эффект оружия и примечание. Источник: ${WPN_ONLINE?('Google Таблица · вкладка «Оружие» (онлайн)'+(WPN_GS_INFO?' · '+WPN_GS_INFO:'')):('встроенные оценки'+(WPN_GS_INFO?' · '+WPN_GS_INFO:' (таблица ещё не загружена)'))}.</div>
   </div>`;
 }
 function renderWeapons(){
@@ -1231,8 +1231,8 @@ function gsWApply(rows){
   rows.forEach(r=>{
     const cells=r.map(c=>String(c==null?'':c).trim());
     const ne=cells.filter(c=>c);
-    if(ne.length===1 && /weapon$/i.test(ne[0])){ curRar=RAR[ne[0].toLowerCase()]||ne[0]; lastTier=''; hdr=null; return; }
-    if(ne.length>=2 && /^tier$/i.test(ne[0]) && /^name$/i.test(ne[1])){
+    if(ne.length===1 && /weapon$/i.test(ne[0])){ curRar=RAR[ne[0].toLowerCase()]||ne[0]; lastTier=''; return; }
+    if(ne.length>=2 && ne.some(c=>/^tier$/i.test(c)) && ne.some(c=>/^name$/i.test(c))){
       hdr=cells.map(c=>c.toLowerCase()); lastTier=''; return;
     }
     if(!hdr) return;
@@ -1250,6 +1250,11 @@ function gsWApply(rows){
     for(let i=start;i<cells.length;i++){ if(cells[i] && KNOWN.indexOf(hdr[i])<0){ note=note?note+' · '+cells[i]:cells[i]; } }
     let ru=name; const en=wpNorm(name);
     if(WPN_EN2RU[en]) ru=WPN_EN2RU[en];
+    if(!WPN_RATE[wpNorm(ru)] && !WPN_RATE[en] && !WPN_ONLINE){}
+    out[en]={tier:tier,score:score,who:who.join(' · '),vs:vs.join(' · '),note:note,
+      rar:curRar||'',cd:gi('cd')>=0?cells[gi('cd')]:'',fac:gi('faction')>=0?cells[gi('faction')]:'',
+      feat:gi('features')>=0?cells[gi('features')]:'',en:name};
+    if(wpNorm(ru)!==en)
     out[wpNorm(ru)]={tier:tier,score:score,who:who.join(' · '),vs:vs.join(' · '),note:note,
       rar:curRar||'',cd:gi('cd')>=0?cells[gi('cd')]:'',fac:gi('faction')>=0?cells[gi('faction')]:'',
       feat:gi('features')>=0?cells[gi('features')]:'',en:name};
@@ -1261,18 +1266,17 @@ function loadGSW(force){
     if(!force){ const c=LS.get('wpCache',null); if(c&&c.data&&Date.now()-(c.t||0)<600000){ WPN_ONLINE=c.data; return; } }
     const urls=[
       'https://docs.google.com/spreadsheets/d/'+WPN_GS2+'/gviz/tq?tqx=out:csv&sheet='+encodeURIComponent('Оружие'),
-      'https://docs.google.com/spreadsheets/d/'+WPN_GS2+'/export?format=csv&sheet='+encodeURIComponent('Оружие'),
-      'https://docs.google.com/spreadsheets/d/'+WPN_GS2+'/gviz/tq?tqx=out:csv',
-      'https://docs.google.com/spreadsheets/d/'+WPN_GS2+'/export?format=csv'
+      'https://docs.google.com/spreadsheets/d/'+WPN_GS2+'/export?format=csv&sheet='+encodeURIComponent('Оружие')
     ];
     (function tryW(i){
       if(i>=urls.length){ console.warn('WP: таблица недоступна, показаны встроенные данные'); return; }
-      fetch(urls[i]).then(r=> r.ok? r.text(): Promise.reject(new Error('http '+r.status))).then(t=>{
-        if(!t||t.length<50) throw new Error('empty');
+      fetch(urls[i]).then(r=> r.ok? r.text() : (WPN_GS_INFO='сбой загрузки: HTTP '+r.status+' (нужен доступ «все, у кого есть ссылка»)', Promise.reject(new Error('http '+r.status)))).then(t=>{
+        WPN_GS_INFO='';
+        if(!t||t.length<50){ WPN_GS_INFO='сбой загрузки: таблица вернула пустоту (проверьте доступ «все, у кого есть ссылка»)'; throw new Error('empty'); }
         const data=gsWApply(gsParseCSV(t));
-        if(Object.keys(data).length){ WPN_ONLINE=data; LS.set('wpCache',{t:Date.now(),data:data}); }
+        if(Object.keys(data).length){ WPN_ONLINE=data; WPN_GS_INFO='онлайн: строк в таблице '+Object.keys(data).length+', сопоставлено '+Object.keys(data).filter(k=>WPN_RATE[k]).length+' из '+D.data.weapons.length; LS.set('wpCache',{t:Date.now(),data:data}); }
         if(curGear===0) renderWeapons();
-      }).catch(()=>tryW(i+1));
+      }).catch(()=>{ tryW(i+1); });
     })(0);
   }catch(e){ console.warn('WP: сбой загрузчика',e); }
 }
