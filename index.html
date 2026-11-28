@@ -517,19 +517,152 @@ function tableFilter(id, tbodyId, cols){
   const trs = $(tbodyId).querySelectorAll('tr');
   trs.forEach(tr => { tr.style.display = tr.textContent.toLowerCase().includes(q)? '' : 'none'; });
 }
+/* ---------- тир-лист оружия ---------- */
+const WTIERS = ['S++','S+','S','A','B','C','D'];
+let WTP = {tier: LS.get('wTier','Все'), q:''};
+let WT_RATE = {};
+function wSetTier(t){ WTP.tier=t; LS.set('wTier',t); wRefresh(); }
+function wSetQ(){ const el=document.getElementById('wtq'); WTP.q = el?el.value:''; wRefresh(); }
+function wFilterList(){
+  const q = (WTP.q||'').toLowerCase();
+  const list = D.data.weapons.map(w=>{
+    const r = WT_RATE[gsNorm(w.name)];
+    return {w, tier:(r&&r.tier)||'—', score:(r&&typeof r.score==='number')?r.score:-1, who:(r&&r.who)||'', note:(r&&r.note)||''};
+  }).filter(r=>{
+    if(WTP.tier!=='Все' && r.tier!==WTP.tier) return false;
+    if(q){
+      const s = (r.w.name+' '+r.w.faction+' '+r.w.rarity+' '+r.w.effect+' '+r.who+' '+r.note).toLowerCase();
+      if(s.indexOf(q)<0) return false;
+    }
+    return true;
+  });
+  list.sort((a,b)=> (b.score-a.score) || a.w.name.localeCompare(b.w.name,'ru'));
+  return list;
+}
+function wChips(){
+  const counts = {};
+  D.data.weapons.forEach(w=>{ const r=WT_RATE[gsNorm(w.name)]; if(r) counts[r.tier]=(counts[r.tier]||0)+1; });
+  return ['Все'].concat(WTIERS).map(t=>{
+    const on = (WTP.tier===t)?' on':'';
+    const col = D.tiersMeta[t]||'var(--gold)';
+    const style = (t==='Все')?'':' style="color:'+col+';border-color:'+col+'55"';
+    const n = (t==='Все')?D.data.weapons.length:(counts[t]||0);
+    return '<button class="'+on+'"'+style+' onclick="wSetTier(\''+t+'\')">'+t+' <span class="n">'+n+'</span></button>';
+  }).join('');
+}
+function wRowsHtml(list){
+  return list.map(r=>`<tr class="trow" onclick="wToggle(this)">
+        <td>${r.tier==='—'?'<span class="muted">—</span>':tierBadge(r.tier)}</td>
+        <td>${r.score>=0?`<b style="color:var(--gold2)">${String(r.score).replace('.',',')}</b>`:'<span class="muted">—</span>'}</td>
+        <td><b>${esc(r.w.name)}</b></td>
+        <td><span class="r-${esc({'Легендарное':'Легендарный','Эпическое':'Эпический','Редкое':'Редкий'}[r.w.rarity]||r.w.rarity)} tag">${esc(r.w.rarity)}</span></td>
+        <td>${esc(r.w.faction)}</td>
+        <td>${esc(r.who)}</td>
+      </tr>
+      <tr class="impdetail" style="display:none"><td colspan="6">
+        <div style="color:var(--gold2);font-weight:700;margin-bottom:4px">${esc(r.w.name)} — эффект</div>
+        <div>${esc(r.w.effect)}</div>
+        ${r.note?`<div class="muted" style="margin-top:4px">Кому и куда: ${esc(r.note)}</div>`:''}
+      </td></tr>`).join('');
+}
+function wToggle(tr){
+  const det = tr.nextElementSibling;
+  if(det) det.style.display = (det.style.display==='none')?'':'none';
+}
+function wRefresh(){
+  const list = wFilterList();
+  const tb = document.getElementById('wtierBody');
+  if(tb) tb.innerHTML = wRowsHtml(list);
+  const cnt = document.getElementById('wTierCnt');
+  if(cnt) cnt.textContent = '('+list.length+')';
+  const chips = document.getElementById('wTierChips');
+  if(chips) chips.innerHTML = wChips();
+}
+function renderWeaponTier(){
+  if(WTP.tier!=='Все' && WTIERS.indexOf(WTP.tier)<0) WTP.tier='Все';
+  $('#w-tier').innerHTML = `
+  <div class="panel">
+    <h3>Тир-лист оружия <span class="muted" id="wTierCnt">(${wFilterList().length})</span></h3>
+    <div class="toolrow">
+      <input id="wtq" placeholder="Поиск: оружие, фракция, кому…" style="min-width:260px" value="${esc(WTP.q)}" oninput="wSetQ()">
+    </div>
+    <div class="subtabs" id="wTierChips">${wChips()}</div>
+    <div style="overflow-x:auto;max-height:60vh;overflow-y:auto"><table>
+      <thead><tr><th>Тир</th><th>Балл</th><th>Оружие</th><th>Редкость</th><th>Фракция</th><th>Кому и куда</th></tr></thead>
+      <tbody id="wtierBody">${wRowsHtml(wFilterList())}</tbody></table></div>
+    <div class="muted" style="margin-top:8px">Клик по строке — раскрыть эффект и примечание. Данные подтягиваются из клановой таблицы.</div>
+  </div>`;
+}
+const W_SHEETS = ['Оружие','Тир-лист оружия','оружие','Тиры оружия','Weapon','Weapons'];
+let wSheetDone = false;
+function wApply(rows){
+  try{
+    if(!rows || rows.length<2) return false;
+    let hi=-1;
+    for(let i=0;i<Math.min(rows.length,10);i++){
+      const r=rows[i].map(gsNorm);
+      if(r.some(x=>x.indexOf('тир')>=0) && r.some(x=>x.indexOf('назван')>=0||x.indexOf('оруж')>=0)){ hi=i; break; }
+    }
+    if(hi<0) return false;
+    const H=rows[hi].map(gsNorm);
+    const pick=(names)=>{ for(const n of names){ const i=H.findIndex(h=>h.indexOf(n)>=0); if(i>=0) return i; } return -1; };
+    const cName=pick(['назван','оружие']);
+    const cTier=pick(['тир']);
+    const cScore=pick(['балл','score','рейтинг','оценка']);
+    const cWho=pick(['кому','куда','назнач','примечан','комментар']);
+    if(cName<0||cTier<0) return false;
+    let applied=0;
+    for(let i=hi+1;i<rows.length;i++){
+      const r=rows[i];
+      const name=(r[cName]||'').trim();
+      const tier=((r[cTier]||'').trim()).toUpperCase();
+      if(!name || !tier) continue;
+      const key=gsNorm(name);
+      const score = cScore>=0 ? parseFloat((r[cScore]||'').replace(',','.')) : NaN;
+      const who = cWho>=0 ? (r[cWho]||'').trim() : '';
+      const prev = WT_RATE[key];
+      WT_RATE[key] = {tier, score:isNaN(score)?(prev?prev.score:-1):score, who:who||(prev?prev.who:''), note:prev?prev.note:''};
+      applied++;
+    }
+    return applied>0;
+  }catch(e){ console.warn('WS: ошибка применения', e); return false; }
+}
+function wLoad(){
+  if(wSheetDone || !window.fetch) return;
+  const tryUrl = (name, cb) => {
+    const u = 'https://docs.google.com/spreadsheets/d/'+GS_ID+'/gviz/tq?tqx=out:csv&sheet='+encodeURIComponent(name);
+    fetch(u).then(r=> r.ok ? r.text() : Promise.reject(new Error('http '+r.status))).then(t=>{
+      if(!t || t.length<30) throw new Error('empty');
+      cb(gsParseCSV(t));
+    }).catch(()=>cb(null));
+  };
+  let i=0;
+  (function next(){
+    if(i>=W_SHEETS.length) return;
+    const name = W_SHEETS[i++];
+    tryUrl(name, rows=>{
+      if(rows && wApply(rows)){ wSheetDone = true; if(document.getElementById('w-tier')) renderWeaponTier(); }
+      else next();
+    });
+  })();
+}
+
 function renderWeapons(){
   $('#sub-weapons').innerHTML = `
+  <div id="w-tier"></div>
   <div class="panel">
     <h3>Оружие (${D.data.weapons.length})</h3>
     <div class="toolrow"><input id="wq" placeholder="Поиск: название, фракция, эффект…" style="min-width:300px" oninput="tableFilter('#wq','#wtbody')"></div>
     <div style="overflow-x:auto;max-height:64vh;overflow-y:auto">
-    <table id="wt"><thead><tr><th>Название</th><th>Редкость</th><th>Фракция</th><th>КД</th><th>Уровни 1→6</th><th>Локация</th><th>Эффект</th></tr></thead>
-    <tbody id="wtbody">${D.data.weapons.map(w=>`<tr>
+    <table id="wt"><thead><tr><th>Тир</th><th>Название</th><th>Редкость</th><th>Фракция</th><th>КД</th><th>Уровни 1→6</th><th>Локация</th><th>Эффект</th></tr></thead>
+    <tbody id="wtbody">${D.data.weapons.map(w=>{ const r=WT_RATE[gsNorm(w.name)]; return `<tr>
+      <td>${(r&&r.tier)?tierBadge(r.tier):'<span class="muted">—</span>'}</td>
       <td><b>${esc(w.name)}</b></td>
       <td><span class="r-${esc({'Легендарное':'Легендарный','Эпическое':'Эпический','Редкое':'Редкий'}[w.rarity]||w.rarity)} tag">${esc(w.rarity)}</span></td>
       <td>${esc(w.faction)}</td><td>${esc(w.cd)}</td><td class="muted">${esc(w.levels)}</td><td>${esc(w.loc)}</td><td>${esc(w.effect)}</td>
-    </tr>`).join('')}</tbody></table></div>
+    </tr>`;}).join('')}</tbody></table></div>
   </div>`;
+  renderWeaponTier();
 }
 function renderSets(){
   $('#sub-sets').innerHTML = `
@@ -1253,7 +1386,7 @@ function gsApply(rows){
 function loadGS(){
   try{
     const c = LS.get('gsCache', null);
-    if(c && c.data && Date.now() - (c.t||0) < 600000){ gsApply(c.data); return; }
+    if(c && c.data && Date.now() - (c.t||0) < 600000){ gsApply(c.data); wLoad(); return; }
     const urls = [
       'https://docs.google.com/spreadsheets/d/'+GS_ID+'/gviz/tq?tqx=out:csv',
       'https://docs.google.com/spreadsheets/d/'+GS_ID+'/export?format=csv'
@@ -1264,7 +1397,7 @@ function loadGS(){
         if(!t || t.length<50) throw new Error('empty');
         const rows = gsParseCSV(t);
         LS.set('gsCache', {t: Date.now(), data: rows});
-        gsApply(rows);
+        gsApply(rows); wLoad();
       }).catch(()=> tryNext(i+1));
     })(0);
   }catch(e){ console.warn('GS: сбой загрузчика', e); }
