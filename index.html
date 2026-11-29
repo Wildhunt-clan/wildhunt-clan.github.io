@@ -1205,7 +1205,7 @@ function renderWpnTier(){
     <div style="overflow-x:auto;max-height:64vh;overflow-y:auto"><table>
       <thead><tr><th>Тир</th><th>Балл</th><th>Оружие</th><th>Редкость</th><th>Кому</th><th>Против кого</th></tr></thead>
       <tbody id="wpTBody">${wpRowsHtml(wpList())}</tbody></table></div>
-    <div class="muted" style="margin-top:8px">Клик по строке — раскрыть эффект оружия и примечание. Сборка 29.11. Источник: ${wpDiagText()} — <a href="https://docs.google.com/spreadsheets/d/${WPN_GS2}/gviz/tq?tqx=out:csv&sheet=%D0%9E%D1%80%D1%83%D0%B6%D0%B8%D0%B5" target="_blank" style="color:var(--gold)">проверить доступ к таблице</a></div>
+    <div class="muted" id="wpDiag" style="margin-top:8px">Сборка 29.11b. Клик по строке — раскрыть эффект оружия и примечание. Источник: ${wpDiagText()}..</div>
   </div>`;
 }
 function renderWeapons(){
@@ -1255,46 +1255,33 @@ function gsWApply(rows){
   });
   return out;
 }
+function wpDiagTouch(){ try{ const el=document.getElementById('wpDiag'); if(el) el.textContent='Сборка 29.11b. Клик по строке — раскрыть эффект оружия и примечание. Источник: '+wpDiagText()+'..'; }catch(_){} }
 function loadGSW(force){
   try{
-    if(!force){ const c=LS.get('wpCache',null); if(c&&c.data&&Date.now()-(c.t||0)<600000){ WPN_ONLINE=c.data; gsWLastDiag={rows:0,matched:Object.keys(c.data).length,error:'',ok:'кэш таблицы (не старше 10 минут)'}; return; } }
-    const enc=encodeURIComponent('Оружие');
-    const gv='https://docs.google.com/spreadsheets/d/'+WPN_GS2+'/gviz/tq?tqx=out:csv';
-    const ex='https://docs.google.com/spreadsheets/d/'+WPN_GS2+'/export?format=csv';
-    const urls=[gv+'&sheet='+enc, gv, ex+'&sheet='+enc, ex,
-      'https://r.jina.ai/'+gv+'&sheet='+enc,
-      'https://api.allorigins.win/raw?url='+encodeURIComponent(gv+'&sheet='+enc)];
-    const attempts=[];
+    if(!force){ const c=LS.get('wpCache',null); if(c&&c.data&&Date.now()-(c.t||0)<600000){ WPN_ONLINE=c.data; gsWLastDiag={rows:Object.keys(c.data).length,matched:Object.keys(c.data).length,error:''}; wpDiagTouch(); return; } }
+    const base='https://docs.google.com/spreadsheets/d/'+WPN_GS2+'/';
+    const sh='&sheet='+encodeURIComponent('Оружие');
+    const cb='&_cb='+Date.now();
+    const raw=base+'export?format=csv'+sh;
+    const urls=[base+'gviz/tq?tqx=out:csv'+sh+cb, base+'gviz/tq?tqx=out:csv'+cb, raw+cb, base+'export?format=csv'+cb,
+      'https://api.allorigins.win/raw?url='+encodeURIComponent(raw),
+      'https://r.jina.ai/'+raw];
+    gsWLastDiag={rows:0,matched:0,error:'загружаю таблицу…'}; wpDiagTouch();
     (function tryW(i){
-      if(i>=urls.length){
-        const detail=attempts.length?attempts.join(' · '):'нет попыток';
-        gsWLastDiag={rows:0,matched:0,error:detail+'. Откройте таблицу → «Настройки доступа» → «Все, у кого есть ссылка» → Читатель, затем нажмите «Обновить»'};
-        if(curGear===0) renderWeapons();
-        return;
-      }
-      fetch(urls[i]).then(r=> r.ok? r.text(): Promise.reject(new Error('HTTP '+r.status))).then(t=>{
-        const head=(t||'').slice(0,400);
+      if(i>=urls.length){ gsWLastDiag={rows:0,matched:0,error:'не удалось прочитать таблицу (все адреса из лога выше) — проверьте интернет и нажмите «Обновить» позже'}; wpDiagTouch(); return; }
+      gsWLastDiag={rows:0,matched:0,error:'загружаю таблицу… (адрес '+(i+1)+' из '+urls.length+')'}; wpDiagTouch();
+      fetch(urls[i]).then(function(r){ return r.ok? r.text(): Promise.reject(new Error('HTTP '+r.status)); }).then(function(t){
         if(!t||t.length<50) throw new Error('пустой ответ');
-        if(/^\s*\{/.test(head)) throw new Error('ответ не CSV (лист не найден или нет доступа)');
-        if(/<html|accounts\.google|signin|sign_in|ServiceLogin/i.test(head)) throw new Error('нет доступа (страница входа)');
+        if(/<html|accounts\.google|signin/i.test(t.slice(0,300))) throw new Error('нет доступа к таблице');
         const data=gsWApply(gsParseCSV(t));
-        if(Object.keys(data).length>=10){
-          WPN_ONLINE=data; LS.set('wpCache',{t:Date.now(),data:data});
-          gsWLastDiag={rows:Object.keys(data).length,matched:Object.keys(data).length,error:'',ok:'онлайн'};
-          if(curGear===0) renderWeapons();
-          return;
-        }
-        attempts.push('адрес '+(i+1)+'/'+urls.length+': строки не распознаны');
-        tryW(i+1);
-      }).catch(e=>{
-        const msg=((e&&e.message)||'сеть');
-        attempts.push('адрес '+(i+1)+'/'+urls.length+': '+msg);
-        tryW(i+1);
-      });
+        const n=Object.keys(data).length;
+        if(n){ WPN_ONLINE=data; LS.set('wpCache',{t:Date.now(),data:data}); gsWLastDiag={rows:n,matched:n,error:''}; wpDiagTouch(); if(curGear===0) renderWeapons(); }
+        else{ gsWLastDiag={rows:0,matched:0,error:'строки не распознаны (адрес '+(i+1)+') — пробую следующий…'}; wpDiagTouch(); tryW(i+1); }
+      }).catch(function(e){ gsWLastDiag={rows:0,matched:0,error:'адрес '+(i+1)+' из '+urls.length+': '+((e&&e.message)||'сеть')}; wpDiagTouch(); tryW(i+1); });
     })(0);
-  }catch(e){ console.warn('WP: сбой загрузчика',e); }
+  }catch(e){ gsWLastDiag={rows:0,matched:0,error:'сбой загрузчика: '+((e&&e.message)||e)}; try{ wpDiagTouch(); }catch(_2){} }
 }
-
+}
 
 const GEARS=[['Оружие','sub-weapons','renderWeapons'],['Сеты','sub-sets','renderSets'],['Импринты','sub-imprints','renderImprints'],['Эффекты','sub-effects','renderEffects']];
 let curGear=0, curBoss=0, curHeroSub=0;
