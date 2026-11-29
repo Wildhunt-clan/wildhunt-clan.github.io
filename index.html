@@ -1197,7 +1197,7 @@ function renderWpnTier(){
     <div class="toolrow">
       <input id="wpq" placeholder="Поиск: оружие (RU/EN), фракция, эффект, кому…" style="min-width:260px" value="${esc(WPF.q)}" oninput="wpSetQ()">
       ${sortSel}
-      <button class="btn mini ghost" onclick="(__wpLoadCore||loadGSW)(true)">Обновить из таблицы</button>
+      <button class="btn mini ghost" onclick="loadGSW(true)">Обновить из таблицы</button>
     </div>
     <div class="subtabs">${chips}</div>
     <div class="subtabs" style="margin-top:4px">${rarChips}</div>
@@ -1205,7 +1205,7 @@ function renderWpnTier(){
     <div style="overflow-x:auto;max-height:64vh;overflow-y:auto"><table>
       <thead><tr><th>Тир</th><th>Балл</th><th>Оружие</th><th>Редкость</th><th>Кому</th><th>Против кого</th></tr></thead>
       <tbody id="wpTBody">${wpRowsHtml(wpList())}</tbody></table></div>
-    <div class="muted" style="margin-top:8px">Клик по строке — раскрыть эффект оружия и примечание. <span id="wpDiagLine">Сборка 29.11b · ${wpDiagText()}</span> — <a href="#" onclick="(__wpLoadCore||loadGSW)(true);return false">обновить из таблицы</a></div>
+    <div class="muted" style="margin-top:8px">Клик по строке — раскрыть эффект оружия и примечание. Источник: ${wpDiagText()}..</div>
   </div>`;
 }
 function renderWeapons(){
@@ -1257,36 +1257,23 @@ function gsWApply(rows){
 }
 function loadGSW(force){
   try{
-    const setLog=(t)=>{ const el=document.getElementById('wpDiagLine'); if(el) el.textContent='Сборка 29.11b · '+t; };
     if(!force){ const c=LS.get('wpCache',null); if(c&&c.data&&Date.now()-(c.t||0)<600000){ WPN_ONLINE=c.data; gsWLastDiag={rows:Object.keys(c.data).length,matched:Object.keys(c.data).length,error:''}; return; } }
-    const cb='_cb='+Date.now();
     const base='https://docs.google.com/spreadsheets/d/'+WPN_GS2+'/';
     const sh='&sheet='+encodeURIComponent('Оружие');
-    const g=[base+'gviz/tq?tqx=out:csv'+sh,base+'gviz/tq?tqx=out:csv',base+'export?format=csv'+sh,base+'export?format=csv'];
-    const px=['https://api.allorigins.win/raw?url='+encodeURIComponent(g[0]),'https://r.jina.ai/'+g[0]];
-    const urls=g.concat(px).map(u=>u+(u.indexOf('?')>-1?'&':'?')+cb);
-    let step=0;
+    const urls=[base+'gviz/tq?tqx=out:csv'+sh,base+'gviz/tq?tqx=out:csv',base+'export?format=csv'+sh,base+'export?format=csv'];
     (function tryW(i){
-      if(i>=urls.length){ gsWLastDiag={rows:0,matched:0,error:'нет связи за '+step+' попыток — проверьте интернет и доступ к таблице'}; setLog(wpDiagText()); return; }
-      step=i+1; setLog('загружаю таблицу… (адрес '+step+' из '+urls.length+')');
+      if(i>=urls.length){ gsWLastDiag={rows:0,matched:0,error:'нет связи — проверьте интернет и доступ'}; if(curGear===0) renderWeapons(); return; }
       fetch(urls[i]).then(r=> r.ok? r.text(): Promise.reject(new Error('HTTP '+r.status))).then(t=>{
         if(!t||t.length<50) throw new Error('пустой ответ');
         if(/<html|accounts\.google|signin/i.test(t.slice(0,300))) throw new Error('нет доступа к таблице');
         const data=gsWApply(gsParseCSV(t));
-        if(Object.keys(data).length){
-          WPN_ONLINE=data; LS.set('wpCache',{t:Date.now(),data:data});
-          gsWLastDiag={rows:Object.keys(data).length,matched:Object.keys(data).length,error:''};
-          setLog('Google Таблица (онлайн): сопоставлено '+Object.keys(data).length+' из 60 — обновлено');
-        } else { gsWLastDiag.error='строки не распознаны — проверьте вкладку «Оружие»'; setLog(wpDiagText()); }
+        if(Object.keys(data).length){ WPN_ONLINE=data; LS.set('wpCache',{t:Date.now(),data:data}); }
+        else gsWLastDiag.error='строки не распознаны — проверьте вкладку «Оружие»';
         if(curGear===0) renderWeapons();
-      }).catch(e=>{ const m=(e&&e.message)||'сеть';
-        gsWLastDiag.error=(e&&/доступ/.test(m))?'нет доступа к таблице (сделайте «Все, у кого есть ссылка»)':('сбой: '+m);
-        setLog('адрес '+step+': '+m+' — пробую следующий…');
-        tryW(i+1); });
+      }).catch(e=>{ gsWLastDiag.error=(e&&/доступ/.test(e.message))?'нет доступа к таблице (сделайте «Все, у кого есть ссылка»)':('сбой: '+(e&&e.message||'сеть')); tryW(i+1); });
     })(0);
   }catch(e){ console.warn('WP: сбой загрузчика',e); }
 }
-try{ window.__wpLoadCore=loadGSW; }catch(e){}
 
 const GEARS=[['Оружие','sub-weapons','renderWeapons'],['Сеты','sub-sets','renderSets'],['Импринты','sub-imprints','renderImprints'],['Эффекты','sub-effects','renderEffects']];
 let curGear=0, curBoss=0, curHeroSub=0;
@@ -1490,5 +1477,5 @@ function loadGS(){
 }
 initNav(); initBrand(); renderHome(); loadGS(); loadGSW();
 </script>
-<script src="gs.js?v=6"></script></body>
+<script src="gs.js?v=6"></script><script src="wpgs.js?v=1"></script></body>
 </html>
