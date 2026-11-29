@@ -1083,7 +1083,7 @@ function bossCard(b){
 /* ===== Тир-лист оружия (онлайн из Google Таблицы) ===== */
 let WPN_ONLINE=null, wSub=0;
 let gsWLastDiag={rows:0,matched:0,error:''};
-function wpDiagText(){ const d=gsWLastDiag||{}; const tot=(D.data&&D.data.weapons)?D.data.weapons.length:60; if(d.error) return 'Google Таблица: '+d.error+' — показаны встроенные оценки'; if(WPN_ONLINE) return 'Google Таблица (онлайн): сопоставлено '+(d.matched||Object.keys(WPN_ONLINE).length)+' из '+tot; return 'встроенные оценки (таблица ещё не прочитана)'; }
+function wpDiagText(){ const d=gsWLastDiag||{}; const tot=(D.data&&D.data.weapons)?D.data.weapons.length:60; if(d.error) return 'Сборка 29.11d. Google Таблица: '+d.error+' — показаны встроенные оценки'; if(WPN_ONLINE) return 'Сборка 29.11d. Google Таблица (онлайн): сопоставлено '+(d.matched||Object.keys(WPN_ONLINE).length)+' из '+tot; return 'Сборка 29.11d. встроенные оценки (таблица ещё не прочитана)'; }
 let WPF={q:(LS.get('wpQ','')||''),tier:(LS.get('wpTier','Все')||'Все'),rar:(LS.get('wpRare','Все')||'Все'),who:(LS.get('wpWho','Все')||'Все'),vs:(LS.get('wpVs','Все')||'Все'),sort:(LS.get('wpSort','best')||'best')};
 const WPN_TIERS=['S','A','B','C','D'];
 let WPN_RU2EN=null;
@@ -1477,5 +1477,24 @@ function loadGS(){
 }
 initNav(); initBrand(); renderHome(); loadGS(); loadGSW();
 </script>
-<script src="gs.js?v=6"></script><script src="wpgs.js?v=1"></script></body>
+<script>/* wpgs-lite: сохраняем настоящий CSV-парсер до того, как gs.js заменит его заглушкой (заглушка нужна импринтам, но ломает разбор оружия) */
+window.__wpRealCSV = window.gsParseCSV;
+</script>
+<script src="gs.js?v=6"></script>
+<script>
+/* wpgs-lite v1: восстанавливаем парсер, затёртый gs.js, и перезапускаем загрузку оружия */
+(function(){
+  function fix(){
+    try{
+      if(window.__wpRealCSV && window.gsParseCSV !== window.__wpRealCSV){
+        window.gsParseCSV = window.__wpRealCSV;
+        if(typeof loadGSW === 'function') loadGSW(true);
+      }
+    }catch(e){ console.warn('wpgs-lite: сбой', e); }
+  }
+  fix();
+  setTimeout(fix, 400);
+  setTimeout(fix, 1500);
+})();
+</script></body>
 </html>
