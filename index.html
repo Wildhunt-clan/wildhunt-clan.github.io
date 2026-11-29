@@ -47,6 +47,17 @@ section.tab.on{display:block}
 .statcard{flex:1 1 130px;text-align:center;padding:14px 10px;background:#00000042;border:1px solid var(--line);border-radius:10px}
 .statcard .n{font-size:28px;color:var(--gold2);font-family:Georgia,serif}
 .statcard .l{font-size:12.5px;color:var(--dim)}
+.statcard{cursor:pointer;transition:transform .18s,box-shadow .18s,border-color .18s}
+.statcard:hover{transform:translateY(-3px);box-shadow:0 8px 22px #0009;border-color:var(--gold)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes glowPulse{0%,100%{box-shadow:0 0 10px 1px #ffd76a40}50%{box-shadow:0 0 20px 5px #ffd76a80}}
+.panel{animation:fadeUp .35s ease both}
+.trow:hover{background:#ffffff08}
+.tierbadge.glowing{animation:glowPulse 2.4s ease-in-out infinite;border-width:2px}
+.cover-art{width:150px;max-width:38vw;float:right;margin:-14px 0 0 18px;filter:drop-shadow(0 10px 24px #000a);animation:fadeUp .5s ease both}
+.calc-chip{cursor:pointer;transition:opacity .18s}
+.calc-chip.off{opacity:.4}
+@media(max-width:640px){.cover-art{width:110px;margin:-8px 0 0 12px}}
 input,select,textarea{background:#0f0c07;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:7px 10px;font:inherit;outline:none}
 input:focus,select:focus,textarea:focus{border-color:var(--gold)}
 button.btn{background:linear-gradient(#c8963e,#8a5a1e);color:#1a120a;border:none;border-radius:8px;padding:8px 16px;
@@ -289,7 +300,8 @@ function toast(msg){
 function tierBadge(tier, big){
   if(!tier) return '';
   const c = D.tiersMeta[tier] || '#8a8a8a';
-  return `<span class="tierbadge" style="color:${c};border:1.5px solid ${c}88;background:${c}14;${big?'font-size:15px;padding:4px 13px;':''}">${tier}</span>`;
+  const gl = String(tier).indexOf('S++')>=0;
+  return `<span class="tierbadge${gl?' glowing':''}" style="color:${c};border:1.5px solid ${c}88;background:${c}14;${big?'font-size:15px;padding:4px 13px;':''}">${tier}</span>`;
 }
 function rankOf(name){
   const r = (HERO[name]||{}).rarity;
@@ -340,6 +352,7 @@ function renderHome(){
   const dist = TIER_ORDER.map(t=>({t, n: D.tier.filter(x=>x.tier===t).length}));
   el.innerHTML = `
   <div class="hero-banner">
+    <img class="cover-art" src="0000.webp" alt="Жрец клана">
     <h1 id="hbTitle">Клан ${esc(LS.get('clanName','Wild Hunt'))}</h1>
     <p>Штаб клана в Godforge. Здесь база всех героев игры, тир-лист от нашего аналитика, состав клана и расписание событий. Одевай героев, собирай пачки и иди в гон.</p>
   </div>
@@ -348,6 +361,10 @@ function renderHome(){
     <div class="statcard" style="cursor:pointer" onclick="showTab('Снаряжение');pickGear(0)"><div class="n">${nW}</div><div class="l">видов оружия</div></div>
     <div class="statcard" style="cursor:pointer" onclick="showTab('Снаряжение');pickGear(1)"><div class="n">${nS}</div><div class="l">сетов брони</div></div>
     <div class="statcard" style="cursor:pointer" onclick="showTab('Снаряжение');pickGear(2)"><div class="n">${nI}</div><div class="l">импринтов</div></div>
+  </div>
+  <div class="panel" style="margin-top:14px">
+    <h3>Калькулятор баланса</h3>
+    <div id="calcbox"></div>
   </div>
   <div class="panel" style="margin-top:14px">
     <h3>Вершина тир-листа</h3>
@@ -525,7 +542,7 @@ function renderWeaponsList(){
     <div style="overflow-x:auto;max-height:64vh;overflow-y:auto">
     <table id="wt"><thead><tr><th>Название</th><th>Редкость</th><th>Фракция</th><th>КД</th><th>Уровни 1→6</th><th>Локация</th><th>Эффект</th></tr></thead>
     <tbody id="wtbody">${D.data.weapons.map(w=>`<tr>
-      <td><b>${esc(wpEn(w.name))}</b><div class="muted">${esc(w.name)}</div></td>
+      <td><b style="cursor:pointer" onclick="openWeapon(${JSON.stringify(w.name).replace(/"/g,'&quot;')})">${esc(wpEn(w.name))}</b><div class="muted" style="cursor:pointer" onclick="openWeapon(${JSON.stringify(w.name).replace(/"/g,'&quot;')})">${esc(w.name)}</div></td>
       <td><span class="r-${esc({'Легендарное':'Легендарный','Эпическое':'Эпический','Редкое':'Редкий'}[w.rarity]||w.rarity)} tag">${esc(w.rarity)}</span></td>
       <td>${esc(w.faction)}</td><td>${esc(w.cd)}</td><td class="muted">${esc(w.levels)}</td><td>${esc(w.loc)}</td><td>${esc(w.effect)}</td>
     </tr>`).join('')}</tbody></table></div>
@@ -538,7 +555,7 @@ function renderSets(){
     <div class="toolrow"><input id="sq" placeholder="Поиск по сетам…" style="min-width:300px" oninput="tableFilter('#sq','#stbody')"></div>
     <div style="overflow-x:auto"><table id="st"><thead><tr><th>Сет</th><th>2 предмета</th><th>4 предмета</th><th>6 предметов</th><th>Фарм</th></tr></thead>
     <tbody id="stbody">${D.data.sets.map(s=>`<tr>
-      <td><b>${esc(s.name)}</b></td><td>${esc(s.b2)}</td><td>${esc(s.b4)}</td><td>${esc(s.b6)}</td><td class="muted">${esc(s.farm)}</td>
+      <td><b style="cursor:pointer" onclick="openSetCard(${JSON.stringify(s.name).replace(/"/g,'&quot;')})">${esc(s.name)}</b></td><td>${esc(s.b2)}</td><td>${esc(s.b4)}</td><td>${esc(s.b6)}</td><td class="muted">${esc(s.farm)}</td>
     </tr>`).join('')}</tbody></table></div>
   </div>`;
 }
@@ -566,7 +583,7 @@ function renderImpDesc(){
     <div class="toolrow"><input id="iq" placeholder="Поиск: импринт или герой…" style="min-width:300px" oninput="tableFilter('#iq','#itbody')"></div>
     <div style="overflow-x:auto;max-height:64vh;overflow-y:auto"><table id="it"><thead><tr><th>№</th><th>Название</th><th>Герой</th><th>Эффект</th><th>Примечание</th></tr></thead>
     <tbody id="itbody">${D.data.imprints.map(i=>`<tr>
-      <td class="muted">${esc(i.num)}</td><td><b>${esc(i.name)}</b></td>
+      <td class="muted">${esc(i.num)}</td><td><b style="cursor:pointer" onclick="openImpCard(${JSON.stringify(i.num).replace(/"/g,'&quot;')})">${esc(i.name)}</b></td>
       <td><span class="pill" style="cursor:pointer" onclick="openHero(${JSON.stringify(i.hero).replace(/"/g,'&quot;')})">${esc(i.hero)}</span></td>
       <td>${esc(i.effect)}</td><td class="muted">${esc(i.note)}</td>
     </tr>`).join('')}</tbody></table></div>
@@ -610,7 +627,7 @@ function impRowsHtml(list){
   return list.map(r=>`<tr class="trow" onclick="impToggle(this)">
         <td>${tierBadge(r.tier)}</td>
         <td><b style="color:var(--gold2)">${fmt(r.score)}</b></td>
-        <td><b>${esc(impEN(r.imp.name))}</b>${r.sp?' <span class="pill">сп</span>':''}<div class="muted" style="margin-top:3px"><span class="pill" style="cursor:pointer" onclick="event.stopPropagation();openHero(${JSON.stringify(r.imp.hero).replace(/"/g,'&quot;')})">${esc(heroRU(r.imp.hero))}</span></div></td>
+        <td><b style="cursor:pointer" onclick="event.stopPropagation();openImpCard(${JSON.stringify(r.imp.num).replace(/"/g,'&quot;')})">${esc(impEN(r.imp.name))}</b>${r.sp?' <span class="pill">сп</span>':''}<div class="muted" style="margin-top:3px"><span class="pill" style="cursor:pointer" onclick="event.stopPropagation();openHero(${JSON.stringify(r.imp.hero).replace(/"/g,'&quot;')})">${esc(heroRU(r.imp.hero))}</span></div></td>
         <td>${impRar(r.imp.hero)?`<span class="pill">${esc(impRar(r.imp.hero))}</span>`:''}</td>
       </tr>
       <tr class="impdetail" style="display:none"><td colspan="4">
@@ -801,6 +818,120 @@ function openHero(name){
   $('#overlay').classList.add('on');
   document.body.style.overflow='hidden';
 }
+/* ---------- карточки предметов и калькулятор ---------- */
+function showOverlay(html){
+  $('#hpage').innerHTML = html;
+  $('#overlay').classList.add('on');
+  document.body.style.overflow='hidden';
+}
+function openWeapon(name){
+  const w = D.data.weapons.find(x=>x.name===name); if(!w) return;
+  const r = wpRate(w.name);
+  const en = wpEn(w.name) || w.name;
+  showOverlay(`
+    <button class="close" onclick="closeHero()">✕</button>
+    <h2>${esc(en)} <span class="muted" style="font-size:15px">· ${esc(w.name)}</span></h2>
+    <p style="margin:4px 0 12px">
+      <span class="r-${esc({'Легендарное':'Легендарный','Эпическое':'Эпический','Редкое':'Редкий'}[w.rarity]||w.rarity)} tag">${esc(w.rarity)}</span>
+      <span class="pill">${esc(w.faction)}</span><span class="pill">КД: ${esc(w.cd)}</span>
+      ${r? tierBadge(r.tier, true)+` <span class="muted">оценка ${esc(String(r.score))} баллов</span>`:''}
+    </p>
+    <div class="stgrid">
+      <div class="stcell"><div class="v">${esc(w.levels)}</div><div class="k">Уровни 1→6</div></div>
+      <div class="stcell"><div class="v">${esc(w.loc)}</div><div class="k">Локация фарма</div></div>
+      <div class="stcell"><div class="v">${esc(w.faction)}</div><div class="k">Фракция</div></div>
+      <div class="stcell"><div class="v">${esc(w.cd)}</div><div class="k">Перезарядка</div></div>
+    </div>
+    <h3 class="serif" style="color:var(--gold2);margin-top:14px">Эффект</h3>
+    <div class="ablock">${esc(w.effect)}</div>
+    ${r? `<h3 class="serif" style="color:var(--gold2);margin-top:14px">Вердикт аналитика</h3>
+    <div class="ablock"><b>Кому:</b> ${esc(r.who||'—')}<br><b>Против кого:</b> ${esc(r.vs||'—')}${r.note?`<br><i>${esc(r.note)}</i>`:''}</div>`:''}
+  `);
+}
+function openSetCard(name){
+  const st = D.data.sets.find(x=>x.name===name); if(!st) return;
+  showOverlay(`
+    <button class="close" onclick="closeHero()">✕</button>
+    <h2>${esc(st.name)}</h2>
+    <h3 class="serif" style="color:var(--gold2);margin-top:12px">Бонусы набора</h3>
+    <div class="ablock"><b>2 предмета:</b> ${esc(st.b2)}</div>
+    <div class="ablock"><b>4 предмета:</b> ${esc(st.b4)}</div>
+    <div class="ablock"><b>6 предметов:</b> ${esc(st.b6)}</div>
+    <h3 class="serif" style="color:var(--gold2);margin-top:14px">Где фармится</h3>
+    <div class="ablock">${esc(st.farm)}</div>
+  `);
+}
+function openImpCard(num){
+  const i = D.data.imprints.find(x=>String(x.num)===String(num)); if(!i) return;
+  const r = IMP_RATE[i.hero];
+  showOverlay(`
+    <button class="close" onclick="closeHero()">✕</button>
+    <h2>${esc(impEN(i.name)||i.name)} <span class="muted" style="font-size:15px">· ${esc(i.name)}</span></h2>
+    <p style="margin:4px 0 12px">
+      <span class="pill">Импринт №${esc(i.num)}</span>
+      ${r? tierBadge(r.tier, true)+` <span class="muted">оценка ${esc(String(r.score).replace('.',','))} баллов</span>`:''}
+    </p>
+    <p style="margin:4px 0 12px">Носитель: <span class="pill" style="cursor:pointer" onclick="closeHero();openHero(${JSON.stringify(i.hero).replace(/"/g,'&quot;')})">${esc(heroRU(i.hero)||i.hero)}</span></p>
+    <h3 class="serif" style="color:var(--gold2);margin-top:12px">Эффект</h3>
+    <div class="ablock">${esc(i.effect)}</div>
+    ${i.note? `<h3 class="serif" style="color:var(--gold2);margin-top:14px">Примечание</h3><div class="ablock"><i>${esc(i.note)}</i></div>`:''}
+  `);
+}
+/* ---------- калькулятор баланса ---------- */
+const CALC_ROLE = {'Защитник':'tank','Инвокер':'heal','Боец':'dmg','Убийца':'dmg','Истребитель':'dmg','Разрушитель':'dmg','Артефактор':'sup'};
+let CALC = {q:'', sel: LS.get('calcSel',[])};
+if(!Array.isArray(CALC.sel)) CALC.sel=[];
+function calcToggle(name){
+  const i = CALC.sel.indexOf(name);
+  if(i>=0) CALC.sel.splice(i,1); else CALC.sel.push(name);
+  LS.set('calcSel',CALC.sel); calcRender();
+}
+function calcClear(){ CALC.sel=[]; LS.set('calcSel',CALC.sel); calcRender(); }
+function calcSetQ(){ CALC.q = $('#calcq').value.trim(); calcSugg(); }
+function calcData(){
+  return D.tier.map(t=>({name:t.hero, tier:t.tier, score:parseFloat(String(t.score).replace(',','.'))||0, ar:(HERO[t.hero]||{}).archetype||''}))
+    .filter(h=>h.name);
+}
+function calcSugg(){
+  const el = $('#calcSugg'); if(!el) return;
+  const q = CALC.q.toLowerCase();
+  const list = calcData().filter(h=>!q||h.name.toLowerCase().includes(q))
+    .sort((a,b)=>b.score-a.score).slice(0,12);
+  el.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${
+    list.map(h=>`<span class="pill calc-chip${CALC.sel.indexOf(h.name)>=0?' off':''}" onclick="calcToggle(${JSON.stringify(h.name).replace(/"/g,'&quot;')})">${esc(h.name)} ${tierBadge(h.tier)} <span class="muted" style="font-size:11px">${h.score}</span></span>`).join('')||'<span class="muted">Ничего не найдено</span>'
+  }</div>`;
+}
+function calcRender(){
+  const box = $('#calcbox'); if(!box) return;
+  const sel = calcData().filter(h=>CALC.sel.indexOf(h.name)>=0);
+  const cnt = {tank:0,heal:0,dmg:0,sup:0};
+  sel.forEach(h=>{ const r=CALC_ROLE[h.ar]; if(cnt[r]!==undefined) cnt[r]++; });
+  const tot = sel.reduce((s,h)=>s+h.score,0), avg = sel.length? tot/sel.length : 0;
+  const warns = [];
+  if(sel.length && !cnt.tank) warns.push('Нет защиты — пачка развалится под боссами');
+  if(sel.length && !cnt.heal) warns.push('Нет лечения/поддержки — без Инвокера тяжело');
+  if(sel.length && !cnt.dmg)  warns.push('Нет урона — гон не соберётся');
+  box.innerHTML = `
+    <div class="toolrow">
+      <input id="calcq" placeholder="Найти героя…" value="${esc(CALC.q)}" oninput="calcSetQ()" style="min-width:200px">
+      <button class="btn mini ghost" onclick="calcClear()">Сбросить</button>
+      <span class="muted">выбрано: ${sel.length}</span>
+    </div>
+    ${sel.length? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">${
+      sel.map(h=>`<span class="pill calc-chip" onclick="calcToggle(${JSON.stringify(h.name).replace(/"/g,'&quot;')})">${esc(h.name)} ${tierBadge(h.tier)} <span class="muted">✕</span></span>`).join('')
+    }</div>`: `<p class="muted" style="margin:0 0 8px">Отметьте героев пачки — сайт посчитает силу по тир-листу и подскажет, чего не хватает. Выбор сохраняется в браузере.</p>`}
+    <div class="statrow" style="margin-bottom:10px">
+      <div class="statcard"><div class="n">${sel.length? tot.toFixed(1) : '—'}</div><div class="l">сумма баллов</div></div>
+      <div class="statcard"><div class="n">${sel.length? avg.toFixed(1) : '—'}</div><div class="l">средний балл</div></div>
+      <div class="statcard"><div class="n">${cnt.dmg}</div><div class="l">урон</div></div>
+      <div class="statcard"><div class="n">${cnt.heal}</div><div class="l">лечение</div></div>
+      <div class="statcard"><div class="n">${cnt.tank}</div><div class="l">защита</div></div>
+    </div>
+    ${warns.map(w=>`<div class="ablock" style="border-left-color:#e07b4f">⚠ ${esc(w)}</div>`).join('')}
+    <div id="calcSugg"></div>`;
+  calcSugg();
+}
+
 function closeHero(){ $('#overlay').classList.remove('on'); document.body.style.overflow=''; }
 $('#overlay').addEventListener('click', e=>{ if(e.target===e.currentTarget) closeHero(); });
 document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeHero(); });
@@ -1092,7 +1223,7 @@ function bossCard(b){
 /* ===== Тир-лист оружия (онлайн из Google Таблицы) ===== */
 let WPN_ONLINE=null, wSub=0;
 let gsWLastDiag={rows:0,matched:0,error:''};
-function wpDiagText(){ const d=gsWLastDiag||{}; const tot=(D.data&&D.data.weapons)?D.data.weapons.length:60; if(d.error) return 'Сборка 29.11m. Google Таблица: '+d.error+' — показаны встроенные оценки'; if(WPN_ONLINE) return 'Сборка 29.11m. Google Таблица (онлайн): сопоставлено '+(d.matched||Object.keys(WPN_ONLINE).length)+' из '+tot; return 'Сборка 29.11m. встроенные оценки (таблица ещё не прочитана)'; }
+function wpDiagText(){ const d=gsWLastDiag||{}; const tot=(D.data&&D.data.weapons)?D.data.weapons.length:60; if(d.error) return 'Сборка 29.11o. Google Таблица: '+d.error+' — показаны встроенные оценки'; if(WPN_ONLINE) return 'Сборка 29.11o. Google Таблица (онлайн): сопоставлено '+(d.matched||Object.keys(WPN_ONLINE).length)+' из '+tot; return 'Сборка 29.11o. встроенные оценки (таблица ещё не прочитана)'; }
 let WPF={q:(LS.get('wpQ','')||''),tier:(LS.get('wpTier','Все')||'Все'),rar:(LS.get('wpRare','Все')||'Все'),who:(LS.get('wpWho','Все')||'Все'),vs:(LS.get('wpVs','Все')||'Все'),sort:(LS.get('wpSort','best')||'best')};
 const WPN_TIERS=['S','A','B','C','D'];
 let WPN_RU2EN=null;
@@ -1143,7 +1274,7 @@ function wpRowsHtml(list){
   return list.map(x=>`<tr class="trow" onclick="wpToggle(this)">
     <td>${tierBadge(x.r.tier)}</td>
     <td><b style="color:var(--gold2)">${x.r.score?esc(fmt(x.r.score)):'—'}</b></td>
-    <td><b>${esc(enName(x))}</b><div class="muted" style="font-size:0.85em">${esc(x.w.name)}</div></td>
+    <td><b style="cursor:pointer" onclick="event.stopPropagation();openWeapon(${JSON.stringify(x.w.name).replace(/"/g,'&quot;')})">${esc(enName(x))}</b><div class="muted" style="font-size:0.85em;cursor:pointer" onclick="event.stopPropagation();openWeapon(${JSON.stringify(x.w.name).replace(/"/g,'&quot;')})">${esc(x.w.name)}</div></td>
     <td><span class="r-${esc({'Легендарное':'Легендарный','Эпическое':'Эпический','Редкое':'Редкий'}[x.w.rarity]||x.w.rarity)} tag">${esc(x.w.rarity)}</span></td>
     
   </tr>
