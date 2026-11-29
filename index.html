@@ -1081,7 +1081,7 @@ function bossCard(b){
   <div class="notesbox"><h4>Заметки клана</h4><textarea id="nt-${b.id}" placeholder="Тактика, тайминги, кто что держит...">${esc(LS.get('note_'+b.id,''))}</textarea></div></div>`;
 }
 /* ===== Тир-лист оружия (онлайн из Google Таблицы) ===== */
-let WPN_ONLINE=null, wSub=0, WPN_GS_INFO='';
+let WPN_ONLINE=null, WPN_DIAG={total:0,matched:0,msg:''}, wSub=0;
 let WPF={q:(LS.get('wpQ','')||''),tier:(LS.get('wpTier','Все')||'Все'),rar:(LS.get('wpRare','Все')||'Все'),who:(LS.get('wpWho','Все')||'Все'),vs:(LS.get('wpVs','Все')||'Все'),sort:(LS.get('wpSort','best')||'best')};
 const WPN_TIERS=['S','A','B','C','D'];
 let WPN_RU2EN=null;
@@ -1201,7 +1201,7 @@ function renderWpnTier(){
     <div style="overflow-x:auto;max-height:64vh;overflow-y:auto"><table>
       <thead><tr><th>Тир</th><th>Балл</th><th>Оружие</th><th>Редкость</th><th>Кому</th><th>Против кого</th></tr></thead>
       <tbody id="wpTBody">${wpRowsHtml(wpList())}</tbody></table></div>
-    <div class="muted" style="margin-top:8px">Клик по строке — раскрыть эффект оружия и примечание. Источник: ${WPN_ONLINE?('Google Таблица · вкладка «Оружие» (онлайн)'+(WPN_GS_INFO?' · '+WPN_GS_INFO:'')):('встроенные оценки'+(WPN_GS_INFO?' · '+WPN_GS_INFO:' (таблица ещё не загружена)'))}.</div>
+    <div class="muted" style="margin-top:8px">Клик по строке — раскрыть эффект оружия и примечание. Источник: ${WPN_ONLINE?('Google Таблица (онлайн): строк '+WPN_DIAG.total+', сопоставлено '+WPN_DIAG.matched+' из '+D.data.weapons.length):'встроенные оценки'}${WPN_DIAG.msg?' · '+WPN_DIAG.msg:''} <button class="chip" style="margin-left:6px;padding:2px 10px" onclick="loadGSW(true)">обновить</button>.</div>
   </div>`;
 }
 function renderWeapons(){
@@ -1225,60 +1225,68 @@ function pickWpn(i){ wSub=i; LS.set('wpnSub',i);
   if(i===1) renderWpnTier(); else renderWeaponsList();
 }
 function gsWApply(rows){
-  const out={}; let curRar='', lastTier='', hdr=null;
-  const KNOWN=['tier','name','features','cd','faction','rating','boss','mobs','dd','invk','tank'];
-  const RAR={'legendary weapon':'Легендарное','epic weapon':'Эпическое','rare weapon':'Редкое'};
+  const out={}; let curRar='', lastTier='', hdr=null, total=0;
+  const RARRE=[[/legend/i,'Легендарное'],[/epic/i,'Эпическое'],[/rare/i,'Редкое'],[/легендар/i,'Легендарное'],[/эпич/i,'Эпическое'],[/редк/i,'Редкое']];
+  const COL={tier:['tier','тир'],name:['name','название','оружие','weapon'],rating:['rating','балл','баллы','оценка','score'],cd:['cd','кд'],faction:['faction','фракция'],features:['features','особенности','эффект'],boss:['boss','боссы','босс'],mobs:['mobs','мобы','моб'],dd:['dd','дд'],invk:['invk','invoker','инвокер'],tank:['tank','танк']};
+  const KNOWN=[]; for(const k in COL) COL[k].forEach(v=>KNOWN.push(v));
   rows.forEach(r=>{
     const cells=r.map(c=>String(c==null?'':c).trim());
     const ne=cells.filter(c=>c);
-    if(ne.length===1 && /weapon$/i.test(ne[0])){ curRar=RAR[ne[0].toLowerCase()]||ne[0]; lastTier=''; return; }
-    if(ne.length>=2 && ne.some(c=>/^tier$/i.test(c)) && ne.some(c=>/^name$/i.test(c))){
-      hdr=cells.map(c=>c.toLowerCase()); lastTier=''; return;
+    if(ne.length===1){
+      const s=ne[0].toLowerCase();
+      if(/weapon|оруж/i.test(s)){ let rr=''; for(const rr0 of RARRE){ if(rr0[0].test(s)){ rr=rr0[1]; break; } } curRar=rr||ne[0]; return; }
+      if(hdr) return;
     }
-    if(!hdr) return;
-    const gi=h=>hdr.indexOf(h);
+    if(!hdr){
+      const low=cells.map(c=>c.toLowerCase());
+      let hit=0; for(const key in COL){ if(COL[key].some(v=>low.indexOf(v)>=0)) hit++; }
+      if(hit>=3) hdr=low;
+      return;
+    }
+    const gi=h=>{ for(const v of COL[h]){ const ix=hdr.indexOf(v); if(ix>=0) return ix; } return -1; };
     const iN=gi('name'); if(iN<0) return;
-    const name=cells[iN]||''; if(!name) return;
+    const name=cells[iN]||''; if(!name||/^(tier|тир)$/i.test(name)) return;
+    total++;
     const iT=gi('tier');
     let tier=(iT>=0&&cells[iT])?cells[iT].toUpperCase():lastTier; lastTier=tier;
     const iR=gi('rating'); const score=iR>=0?cells[iR]:'';
     const has=(i,vals)=>i>=0&&vals.indexOf(cells[i].toLowerCase())>=0;
-    const who=[]; if(has(gi('dd'),['yes','да','1']))who.push('ДД'); if(has(gi('invk'),['yes','да','1']))who.push('Инвокер'); if(has(gi('tank'),['yes','да','1']))who.push('Танк');
-    const vs=[]; if(has(gi('boss'),['yes','да','1']))vs.push('Боссы'); if(has(gi('mobs'),['yes','да','1']))vs.push('Мобы');
+    const OKV=['yes','да','1','+','x','✓'];
+    const who=[]; if(has(gi('dd'),OKV))who.push('ДД'); if(has(gi('invk'),OKV))who.push('Инвокер'); if(has(gi('tank'),OKV))who.push('Танк');
+    const vs=[]; if(has(gi('boss'),OKV))vs.push('Боссы'); if(has(gi('mobs'),OKV))vs.push('Мобы');
     let note='';
-    const start=(gi('tank')>=0?gi('tank')+1:hdr.length);
+    const start=(gi('tank')>=0?gi('tank')+1:cells.length);
     for(let i=start;i<cells.length;i++){ if(cells[i] && KNOWN.indexOf(hdr[i])<0){ note=note?note+' · '+cells[i]:cells[i]; } }
-    let ru=name; const en=wpNorm(name);
-    if(WPN_EN2RU[en]) ru=WPN_EN2RU[en];
-    if(!WPN_RATE[wpNorm(ru)] && !WPN_RATE[en] && !WPN_ONLINE){}
-    out[en]={tier:tier,score:score,who:who.join(' · '),vs:vs.join(' · '),note:note,
+    const enKey=wpNorm(name); let ru=name;
+    if(WPN_EN2RU[enKey]) ru=WPN_EN2RU[enKey];
+    const rec={tier:tier,score:score,who:who.join(' · '),vs:vs.join(' · '),note:note,
       rar:curRar||'',cd:gi('cd')>=0?cells[gi('cd')]:'',fac:gi('faction')>=0?cells[gi('faction')]:'',
       feat:gi('features')>=0?cells[gi('features')]:'',en:name};
-    if(wpNorm(ru)!==en)
-    out[wpNorm(ru)]={tier:tier,score:score,who:who.join(' · '),vs:vs.join(' · '),note:note,
-      rar:curRar||'',cd:gi('cd')>=0?cells[gi('cd')]:'',fac:gi('faction')>=0?cells[gi('faction')]:'',
-      feat:gi('features')>=0?cells[gi('features')]:'',en:name};
+    const rk=wpNorm(ru); out[rk]=rec;
+    if(enKey && enKey!==rk) out[enKey]=rec;
   });
+  const m = D.data.weapons.filter(w=>out[wpNorm(w.name)]).length;
+  WPN_DIAG={total:total, matched:m, msg: total?('строк в таблице '+total+', сопоставлено '+m+' из '+D.data.weapons.length):''};
+  if(total && !m) WPN_DIAG.msg='строки не распознаны — проверьте заголовки и названия';
   return out;
 }
 function loadGSW(force){
   try{
     if(!force){ const c=LS.get('wpCache',null); if(c&&c.data&&Date.now()-(c.t||0)<600000){ WPN_ONLINE=c.data; return; } }
-    const urls=[
-      'https://docs.google.com/spreadsheets/d/'+WPN_GS2+'/gviz/tq?tqx=out:csv&sheet='+encodeURIComponent('Оружие'),
-      'https://docs.google.com/spreadsheets/d/'+WPN_GS2+'/export?format=csv&sheet='+encodeURIComponent('Оружие')
-    ];
+    const B='https://docs.google.com/spreadsheets/d/'+WPN_GS2;
+    const sheet=encodeURIComponent('Оружие');
+    const urls=[B+'/gviz/tq?tqx=out:csv&sheet='+sheet, B+'/export?format=csv&sheet='+sheet, B+'/gviz/tq?tqx=out:csv', B+'/export?format=csv'];
     (function tryW(i){
-      if(i>=urls.length){ console.warn('WP: таблица недоступна, показаны встроенные данные'); return; }
-      fetch(urls[i]).then(r=> r.ok? r.text() : (WPN_GS_INFO='сбой загрузки: HTTP '+r.status+' (нужен доступ «все, у кого есть ссылка»)', Promise.reject(new Error('http '+r.status)))).then(t=>{
-        WPN_GS_INFO='';
-        if(!t||t.length<50){ WPN_GS_INFO='сбой загрузки: таблица вернула пустоту (проверьте доступ «все, у кого есть ссылка»)'; throw new Error('empty'); }
+      if(i>=urls.length){ WPN_DIAG.msg='сбой загрузки — показаны встроенные оценки; откройте доступ к таблице «Все, у кого есть ссылка»'; if(curGear===0) renderWeapons(); return; }
+      fetch(urls[i]).then(r=> r.ok? r.text(): Promise.reject(new Error('HTTP '+r.status))).then(t=>{
+        if(/accounts\.google\.com|ServiceLogin/i.test(t.slice(0,600))) throw new Error('нет доступа (запрос страницы входа)');
+        if(!t||t.length<50) throw new Error('пустой ответ');
         const data=gsWApply(gsParseCSV(t));
-        if(Object.keys(data).length){ WPN_ONLINE=data; WPN_GS_INFO='онлайн: строк в таблице '+Object.keys(data).length+', сопоставлено '+Object.keys(data).filter(k=>WPN_RATE[k]).length+' из '+D.data.weapons.length; LS.set('wpCache',{t:Date.now(),data:data}); }
+        if(Object.keys(data).length){ WPN_ONLINE=data; LS.set('wpCache',{t:Date.now(),data:data}); }
         if(curGear===0) renderWeapons();
-      }).catch(()=>{ tryW(i+1); });
+      }).catch(e=>{ WPN_DIAG.msg='сбой загрузки: '+(e&&e.message?e.message:'ошибка сети'); tryW(i+1); });
     })(0);
-  }catch(e){ console.warn('WP: сбой загрузчика',e); }
+  }catch(e){ WPN_DIAG.msg='сбой загрузчика: '+(e&&e.message||e); }
 }
 
 const GEARS=[['Оружие','sub-weapons','renderWeapons'],['Сеты','sub-sets','renderSets'],['Импринты','sub-imprints','renderImprints'],['Эффекты','sub-effects','renderEffects']];
