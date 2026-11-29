@@ -29,6 +29,25 @@ header{position:sticky;top:0;z-index:50;background:linear-gradient(#1a130bd8,#12
 .hname:hover,.hname:focus{border-bottom-color:#c8963e66}
 .hslogan{font-size:12.5px;color:var(--dim);font-style:italic;outline:none;cursor:text}
 .hslogan:hover,.hslogan:focus{color:var(--text)}
+.tgbtn{margin-left:auto;display:inline-flex;align-items:center;gap:7px;padding:8px 16px;border-radius:10px;
+ background:#2aabee;color:#fff;font-weight:600;font-size:14px;text-decoration:none;
+ box-shadow:0 2px 10px #2aabee44;transition:transform .15s,box-shadow .15s}
+.tgbtn:hover{transform:translateY(-1px);box-shadow:0 4px 16px #2aabee66}
+.tgbtn:active{transform:translateY(0)}
+@media(max-width:640px){.tgbtn span{display:none}.tgbtn{padding:8px 11px}}
+.tgcard{margin-top:14px;border:1px solid #2aabee55;border-radius:14px;padding:16px 18px;
+ background:linear-gradient(135deg,#0e2438cc,#0a1526cc);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.tgcard .tg-ic{width:44px;height:44px;border-radius:12px;background:#2aabee;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 2px 12px #2aabee55}
+.tgcard h3{margin:0 0 3px;color:#7fc7f2}
+.tgcard p{margin:0;color:var(--dim);font-size:13.5px}
+.tgcard .grow{flex:1;min-width:200px}
+.tgcard a.tgjoin{display:inline-block;padding:10px 20px;border-radius:10px;background:#2aabee;color:#fff;
+ font-weight:700;text-decoration:none;white-space:nowrap;box-shadow:0 2px 12px #2aabee55;transition:transform .15s}
+.tgcard a.tgjoin:hover{transform:translateY(-1px)}
+.newslist{margin:6px 0 0;padding:0;list-style:none}
+.newslist li{display:flex;gap:12px;padding:9px 0;border-bottom:1px dashed #c8963e22;font-size:14px}
+.newslist li:last-child{border-bottom:none}
+.newslist .nd{color:var(--gold);font-weight:700;min-width:46px;flex-shrink:0}
 nav{display:flex;gap:4px;flex-wrap:wrap;padding:0 0 8px}
 nav button{background:none;border:1px solid transparent;color:var(--dim);padding:6px 14px;border-radius:8px;
  cursor:pointer;font-size:14.5px;font-family:Georgia,serif;letter-spacing:.03em;transition:.15s}
@@ -198,28 +217,6 @@ tr:hover td{background:#ffffff06}
 #imp-tier tr.trow{cursor:pointer}
 #imp-tier tr.trow:hover td{background:rgba(255,200,80,.07)}
 #imp-tier tr.impdetail td{background:rgba(0,0,0,.25);font-size:14px}
-
-/* --- telegram + новости --- */
-.tg-btn{display:flex;align-items:center;gap:7px;margin-left:auto;padding:8px 14px;border-radius:10px;
- background:#2AABEE;color:#fff;font-weight:700;font-size:14px;text-decoration:none;
- box-shadow:0 2px 10px #2aabee44;transition:transform .15s,box-shadow .15s;flex-shrink:0}
-.tg-btn:hover{transform:translateY(-2px);box-shadow:0 4px 16px #2aabee66}
-.tg-btn svg{flex-shrink:0}
-@media(max-width:560px){.tg-btn span{display:none}.tg-btn{padding:8px 11px}}
-.tg-card{margin-top:16px;border:1px solid #2aabee55;border-radius:14px;padding:18px 20px;
- background:linear-gradient(135deg,#2aabee14,#0e0a0566);display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-.tg-card .ic{width:46px;height:46px;border-radius:12px;background:#2AABEE;display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0}
-.tg-card .tx{flex:1;min-width:180px}
-.tg-card h4{margin:0 0 4px;color:#8fd4f5;font-size:17px}
-.tg-card p{margin:0;color:var(--dim);font-size:13.5px}
-.tg-go{display:inline-block;background:#2AABEE;color:#fff;font-weight:700;padding:10px 18px;border-radius:10px;
- text-decoration:none;box-shadow:0 2px 10px #2aabee44;transition:transform .15s,box-shadow .15s;white-space:nowrap}
-.tg-go:hover{transform:translateY(-2px);box-shadow:0 4px 16px #2aabee66}
-.news-item{padding:11px 0;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:baseline}
-.news-item:last-child{border-bottom:none;padding-bottom:2px}
-.news-date{flex-shrink:0;font-size:12px;font-weight:700;color:var(--gold2);background:#c8963e1a;
- border:1px solid #c8963e33;border-radius:6px;padding:2px 8px;white-space:nowrap}
-.news-txt{font-size:14px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -242,9 +239,12 @@ tr:hover td{background:#ffffff06}
     <div>
       <div class="hname" id="clanName" contenteditable spellcheck="false">Wild Hunt</div>
       <div class="hslogan" id="clanSlogan" contenteditable spellcheck="false">Гон собирается на рассвете</div>
-    <a class="tg-btn" href="https://t.me/+8DnyiTUTjfMyZTg6" target="_blank" rel="noopener" title="Клан в Telegram"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><path d="M21.9 4.6c.3-1.1-.8-2-1.9-1.6L2.7 9.7c-1.1.4-1 2 .1 2.4l4.4 1.4 1.7 5.3c.3.9 1.4 1.1 2 .4l2.3-2.4 4.3 3.2c.8.6 2 .2 2.2-.9l2.2-14.5zM9.3 13.4l8.7-5.4c.3-.2.6.2.4.4l-7.2 6.6-.3 3-1.6-4.6z"/></svg><span>Telegram</span></a>
+    </div>
   </div>
-  </div>
+  <a class="tgbtn" href="https://t.me/+8DnyiTUTjfMyZTg6" target="_blank" rel="noopener" title="Клан в Telegram — открыть чат">
+    <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M21.9 3.4 2.9 10.9c-1.1.4-1.1 1.9 0 2.3l4.6 1.6 1.7 5.2c.3.9 1.4 1.1 2 .4l2.4-2.6 4.5 3.3c.7.5 1.7.1 1.9-.7l3-15.3c.2-1.1-.8-2-1.8-1.7zM9.4 13.6l8.8-6.6c.3-.2.6.2.4.4l-7.2 6.9c-.3.3-.5.7-.5 1.1l-.2 2.1c0 .2-.3.2-.4 0l-1-3.2c-.1-.3 0-.6.1-.7z"/></svg>
+    <span>Telegram</span>
+  </a>
   <nav id="nav"></nav>
 </div></header>
 <main class="wrap">
@@ -355,6 +355,20 @@ function initBrand(){
   cn.addEventListener('blur', save); cs.addEventListener('blur', save);
 }
 
+/* ---------- новости штаба ---------- */
+const NEWS = [
+ {d:'29.11', t:'Штаб обновлён: добавлен чат клана в Telegram — теперь все сборы и новости там'},
+ {d:'29.11', t:'Гон собирается на рассвете — проверьте сеты и импринты заранее'}
+];
+function newsHtml(){
+  return `<div class="panel" style="margin-top:14px">
+    <h3>Что нового</h3>
+    <ul class="newslist">
+      ${NEWS.slice(0,3).map(n=>`<li><span class="nd">${n.d}</span><span>${n.t}</span></li>`).join('')}
+    </ul>
+  </div>`;
+}
+
 /* ---------- главная ---------- */
 function renderHome(){
   const el = $('#tab-Главная');
@@ -366,16 +380,19 @@ function renderHome(){
     <h1 id="hbTitle">Клан ${esc(LS.get('clanName','Wild Hunt'))}</h1>
     <p>Штаб клана в Godforge. Здесь база всех героев игры, тир-лист от нашего аналитика, состав клана и расписание событий. Одевай героев, собирай пачки и иди в гон.</p>
   </div>
+  <div class="tgcard">
+    <div class="tg-ic"><svg viewBox="0 0 24 24" width="24" height="24" fill="#fff" aria-hidden="true"><path d="M21.9 3.4 2.9 10.9c-1.1.4-1.1 1.9 0 2.3l4.6 1.6 1.7 5.2c.3.9 1.4 1.1 2 .4l2.4-2.6 4.5 3.3c.7.5 1.7.1 1.9-.7l3-15.3c.2-1.1-.8-2-1.8-1.7zM9.4 13.6l8.8-6.6c.3-.2.6.2.4.4l-7.2 6.9c-.3.3-.5.7-.5 1.1l-.2 2.1c0 .2-.3.2-.4 0l-1-3.2c-.1-.3 0-.6.1-.7z"/></svg></div>
+    <div class="grow">
+      <h3>Клан в Telegram</h3>
+      <p>Сборы на ивенты, обсуждение гонов, оперативные новости — всё в нашем чате.</p>
+    </div>
+    <a class="tgjoin" href="https://t.me/+8DnyiTUTjfMyZTg6" target="_blank" rel="noopener">Войти в чат →</a>
+  </div>
   <div class="statrow">
     <div class="statcard" style="cursor:pointer" onclick="showTab('Герои');pickHeroSub(0)"><div class="n">${nH}</div><div class="l">героев в базе</div></div>
     <div class="statcard" style="cursor:pointer" onclick="showTab('Снаряжение');pickGear(0)"><div class="n">${nW}</div><div class="l">видов оружия</div></div>
     <div class="statcard" style="cursor:pointer" onclick="showTab('Снаряжение');pickGear(1)"><div class="n">${nS}</div><div class="l">сетов брони</div></div>
     <div class="statcard" style="cursor:pointer" onclick="showTab('Снаряжение');pickGear(2)"><div class="n">${nI}</div><div class="l">импринтов</div></div>
-  </div>
-  <div class="tg-card">
-    <div class="ic"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M21.9 4.6c.3-1.1-.8-2-1.9-1.6L2.7 9.7c-1.1.4-1 2 .1 2.4l4.4 1.4 1.7 5.3c.3.9 1.4 1.1 2 .4l2.3-2.4 4.3 3.2c.8.6 2 .2 2.2-.9l2.2-14.5zM9.3 13.4l8.7-5.4c.3-.2.6.2.4.4l-7.2 6.6-.3 3-1.6-4.6z"/></svg></div>
-    <div class="tx"><h4>Клан в Telegram</h4><p>Сборы на ивенты, обсуждение гонов, оперативные новости — всё в нашем чате.</p></div>
-    <a class="tg-go" href="https://t.me/+8DnyiTUTjfMyZTg6" target="_blank" rel="noopener">Войти в чат →</a>
   </div>
   ${newsHtml()}
   <div class="panel" style="margin-top:14px">
@@ -625,7 +642,7 @@ function impFilterList(){
   else list.sort((a,b)=> (parseInt(a.imp.num,10)||0)-(parseInt(b.imp.num,10)||0));
   return list;
 }
-/* wpgs 29.11m: словари импринтов (EN/RU) и редкости */
+/* wpgs 29.11v: словари импринтов (EN/RU) и редкости */
 const IMP_EN={"Эпоха возрождения": "Age of Rebirth", "Древняя сила": "Ancient Might", "Благословение Грааля": "Grail's Blessing", "Благословение озера": "Lake's Blessing", "Дыхание жизни": "Breath of Life", "Разъяренный монстр": "Enraged Monster", "Вечный тлен": "Eternal Decay", "Вечный обманщик": "Eternal Trickster", "Око Ра": "Eye of Ra", "Око бури": "Eye of the Storm", "Соколиный рывок": "Falcon Charge", "Защита от огненной стихии": "Ward of Fire", "Ледяная кровь": "Icy Blood", "Предвидение": "Prescience", "Дар изобретательности": "Gift of Ingenuity", "Приземленный рывок": "Grounded Dash", "Оковы Хельхейма": "Helheim's Chains", "Внушительное присутствие": "Imposing Presence", "Суд Диюя": "Judgment of Diyu", "Хранитель Грааля": "Grail Keeper", "Царь богов": "King of Gods", "Отпечаток Белобога": "Mark of Belobog", "Взгляд Медузы": "Medusa's Gaze", "Объятия матери": "Mother's Embrace", "Мотивация": "Motivation", "Первозданное возвращение": "Primordial Return", "Пророческая мудрость": "Prophetic Wisdom", "Бушующий огонь внутри": "Burning Fire Within", "Запах крови": "Scent of Blood", "Небесный страж": "Celestial Guardian", "Солнечный указ": "Solar Edict", "Извержение души": "Soul Eruption", "Статический поток": "Static Flow", "Зловоние Шибальбы": "Xibalba's Stench", "Симфония ночи": "Symphony of the Night", "Нечестивые ветры": "Unholy Winds", "Объединить королевства": "Unite the Kingdoms", "Бдительность Авангарда": "Vanguard Vigilance", "Вуаль преломления": "Refracting Veil", "Неистовый воин": "Furious Warrior", "Взвешивание": "Weighing", "От нуля до героя": "Zero to Hero", "Очищение пламенем": "Purifying Flames", "Благословение Нила": "Nile's Blessing", "Жажда крови": "Bloodlust", "Великий архитектор": "Great Architect", "Баланс Маата": "Balance of Maat", "Вечная злоба": "Eternal Malice", "Хвала солнцу": "Praise the Sun", "Территориальный гнев": "Territorial Wrath", "Слуга Атена": "Aten's Servant", "Невольный узурпатор": "Reluctant Usurper", "Генерал Нила": "General of the Nile", "Проклятие фараона": "Pharaoh's Curse", "Убийца гигантов": "Giant Slayer", "Эгида валькирии": "Valkyrie's Aegis", "Возмездие стаи": "Pack Vengeance", "Тактика стаи": "Pack Tactics", "Холодные глубины": "Cold Depths", "Скандинавское предвидение": "Nordic Foresight", "Дева Мидгарда": "Maiden of Midgard", "Повелитель Мидгарда": "Lord of Midgard", "Ясновидение": "Clairvoyance", "Кожа драконьего рога": "Drake Hide", "Зимнее мастерство": "Winter Mastery", "Отряд": "Warband", "Клятва молчания": "Oath of Silence", "Мучительная гниль": "Agonizing Rot", "Благородный мученик": "Noble Martyr", "Отважная преданность": "Valiant Devotion", "Колоссальная стойкость": "Colossal Stamina", "Обмен ударами": "Exchange of Blows", "Руины Камелота": "Ruins of Camelot", "Сопротивление искушению": "Resisting Temptation", "Теневое мастерство": "Shadow Mastery", "Призыв правосудия": "Summoning Justice", "Отвага глупца": "Fool's Courage", "Эхо сердца": "Echo of the Heart", "Рыцарь охоты": "Knight of the Hunt", "Решимость влюблённых": "Lovers' Resolve", "Путеводный свет": "Guiding Light", "Противостояние судьбе": "Defying Fate", "Послушники плоти": "Acolytes of Flesh", "Конец экстаза": "End of Ecstasy", "Материнская аура": "Maternal Aura", "Предвидение Шарура": "Sharur's Foresight", "Окаменевшая магма": "Petrified Magma", "Дикарь": "Savage", "Ученый Хаммурапи": "Scholar of Hammurabi", "Непреложное повеление": "Unwavering Command", "Приветственная вечеринка": "Welcome Party", "Смертельная тень": "Deadly Shadow", "Шаманская кража": "Shaman's Theft", "Дар Кицунэ": "Kitsune's Gift", "Клятва мести": "Oath of Vengeance", "Страж врат": "Gatekeeper", "Честное сердце, прямой путь": "Honest Heart, Straight Path", "Прилив и отлив": "Ebb and Flow", "Глоток беды": "Gulp of Doom", "Багровый берсерк": "Crimson Berserk", "Метка зла": "Mark of Evil", "Навязчивый ужас": "Obsessive Dread", "Призыв из загробного мира": "Call from Beyond", "Восходящий поток": "Updraft", "Непоколебимая Онна-Муся": "Unshakable Onna-Musha", "Доблесть ахейцев": "Achaean Valor", "Спартанская решимость": "Spartan Resolve", "Обман путешественника": "Traveler's Trick", "Хаотическая диффузия": "Chaotic Diffusion", "Сдвиг реальности": "Reality Shift", "Пленённые жертвы": "Captured Prey", "Пир силы": "Feast of Strength", "Песнь возмездия": "Song of Vengeance", "Сила в единстве": "Strength in Unity", "Восковые крылья": "Wax Wings", "Красная дымка": "Red Haze", "Поэтический резонанс": "Poetic Resonance", "Серенада": "Serenade", "Двойная мотивация": "Double Motivation", "Дуэлянт-близнец": "Twin Duelist", "Пир с содранной кожей": "Flayed Feast", "Цветение": "Blossoming", "Путь психопомпа": "Psychopomp's Path", "Жатва душ": "Soul Harvest", "Смертельное очарование": "Deadly Charm", "Жертвенный обряд": "Ritual Sacrifice", "Колючий рот": "Thorny Maw", "Непоколебимый": "Unyielding", "Стойкость Отоми": "Otomi Fortitude", "Солнечный щит": "Sun Shield", "Скрытая диверсия": "Covert Sabotage", "Речная дева": "River Maiden", "Насыщенная удача": "Saturated Luck", "Искусство войны": "Art of War", "Персик бессмертия": "Peach of Immortality", "Эликсир духа": "Spirit Elixir", "Коварство куртизанки": "Courtesan's Cunning", "Неумолимая решимость": "Relentless Resolve", "Закалённый в боях": "Battle-Hardened", "Славный натиск": "Glorious Onslaught", "Стойкость": "Endurance", "Зловещее предзнаменование": "Sinister Omen", "Аура увядания": "Withering Aura", "Скрытая месть": "Hidden Vengeance", "Цикл сбора урожая": "Harvest Cycle", "Полуденный суд": "Midday Judgment", "Скрытое присутствие": "Hidden Presence", "Клятва богатыря": "Bogatyr's Oath", "Узы обновления": "Bonds of Renewal", "Решительный натиск": "Determined Onslaught", "Гармония роста": "Harmony of Growth", "Метка хищника": "Predator's Mark"};
 const IMP_RU={"Celestial Ward": "Небесная защита", "Charon Awaits": "Харон ждёт", "Cyclone Barrier": "Барьер циклона", "Endless Night": "Бесконечная ночь", "New Dawn": "Новый рассвет", "Nightmare Theft": "Кража кошмара", "Solar Barrier": "Солнечный барьер", "Sorceress Edict": "Указ волшебницы", "Storm Surge": "Прилив бури", "The Hunt Moves On": "Охота продолжается", "Unending Mischief": "Бесконечные проделки", "Unyielding Trickster": "Непоколебимый трикстер", "Vanir's Grace": "Милость ванов"};
 const HERO_RU={"Quetzalcoatl": "Кетцалькоатль", "Y Ddraig Goch": "И Драй Гох", "King Arthur": "Король Артур", "Viviane": "Вивиан", "Izanagi": "Идзанаги", "Anu": "Ану", "Hades": "Аид", "Fujin": "Фудзин", "Metztli": "Мецтли", "Grendel": "Грендель", "Izanami": "Идзанами", "Ra": "Ра", "Raijin": "Райдзин", "Svarog": "Сварог", "Hel": "Хель", "Yan Wang": "Янь Ван", "Athena": "Афина", "Isis": "Исида", "Apollo": "Аполлон", "Mulan": "Мулан", "Fenrir": "Фенрир", "Shamash": "Шамаш", "Morgan Le Fay": "Фея Моргана", "Lamashtu": "Ламашту", "Cizin": "Цизин", "Perun": "Перун", "Dracula": "Дракула", "Artemis": "Артемида", "Loki": "Локи", "Pazuzu": "Пазузу", "Sun Wukong": "Сунь Укун", "Heimdall": "Хеймдалль", "Freya": "Фрейя", "Ares": "Арес", "Anubis": "Анубис", "Hercules": "Геркулес", "Bastet": "Бастет", "Cleopatra": "Клеопатра", "Hound of Duat": "Гончая Дуата", "Imhotep": "Имхотеп", "Osiris": "Осирис", "Set": "Сет", "Ankhesenamon": "Анкхесенамон", "Babi": "Баби", "Nefertiti": "Нефертити", "Nitocris": "Нитокрис", "Ramses": "Рамзес", "Tutankhamun": "Тутанхамон", "Beowulf": "Беовульф", "Brynhild": "Брюнхильда", "Freki": "Фреки", "Geri": "Гери", "Ran": "Ран", "Torkell": "Торкелл", "Aslaug": "Аслауг", "Lagertha": "Лагерта", "Ragnar Lothbrok": "Рагнар Лодброк", "Seeress": "Провидица", "Sigurd": "Сигурд", "Skadi": "Скади", "Ulfhednar": "Ульфхеднар", "Vidar": "Видар", "Banshee": "Банши", "Bran": "Бран", "Gawain": "Гавейн", "Gogmagog": "Гогмагог", "Green Knight": "Зеленый рыцарь", "Mordred": "Мордред", "Percival": "Персиваль", "Cait Sith": "Кайт Сит", "Ceridwen": "Керидвен", "Dagonet": "Дагонет", "Isolde": "Изольда", "Mabon": "Мабон", "Tristan": "Тристан", "Aya": "Ая", "Gilgamesh": "Гильгамеш", "Ishtar": "Иштар", "Nanaya": "Наная", "Ninsun": "Нинсун", "Ninurta": "Нинурта", "Asag": "Асаг", "Enkidu": "Энкиду", "Nebuchadnezzar": "Навуходоносор", "Sargon": "Саргон", "Gozu": "Гозу", "Hattori Hanzo": "Хаттори Хандзо", "Himiko": "Химико", "Inari": "Инари", "Kenshin": "Кэнсин", "Mezu": "Мезу", "Musashi": "Мусаси", "Ryujin": "Рюдзин", "Akuma": "Акума", "Li Naomasa": "Ли Наомаса", "Oni": "Они", "Onryo": "Онрё", "Shinigami": "Синигами", "Tengu": "Тэнгу", "Tomoe Gozen": "Томоэ Годзэн", "Achilles": "Ахиллес", "Leonidas": "Леонид", "Odysseus": "Одиссей", "Pandora": "Пандора", "Persephone": "Персефона", "Polyphemus": "Полифем", "Cyclops": "Циклоп", "Eurydice": "Эвридика", "Hippolyta": "Ипполита", "Icarus": "Икар", "Minotaur": "Минотавр", "Muse": "Муза", "Orpheus": "Орфей", "Hunahpu": "Хунакпу", "Xbalanque": "Шбаланке", "Xipe Totec": "Шипе-Тотек", "Xochiquetzal": "Шочикецаль", "Xolotl": "Ксолотль", "Xquic": "Шкик", "Xtabay": "Кстабай", "Ixchel": "Икшель", "Lady Xoc": "Леди Ксок", "Shorn One": "Обритый", "Tzilacatzin": "Цилакацин", "Hou Yi": "Хоу И", "Jiutian": "Цзютянь", "Luoshen": "Луошэнь", "Nezha": "Нэчжа", "Sun Tzu": "Сунь Цзы", "Xi Wangmu": "Си Ванму", "Chang’e": "Чанъэ", "Diao Chan": "Дяо Чань", "Guan Yu": "Гуань Юй", "Lu Bu": "Лу Бу", "Ma Chao": "Ма Чао", "Shishi": "Шиши", "Devana": "Девана", "Koshchei": "Кощей", "Leshy": "Леший", "Mokosh": "Мокошь", "Poludnitsa": "Полудница", "Bauk": "Баук", "Dobrynya": "Добрыня", "Lada": "Лада", "Maria Morevna": "Мария Моревна", "Vesna": "Весна", "Volkodlak": "Волкодлак"};
@@ -707,22 +724,6 @@ function renderEffects(){
       <td><b>${esc(e.name)}</b></td><td><span class="pill">${esc(e.type)}</span></td><td>${esc(e.desc)}</td>
     </tr>`).join('')}</tbody></table></div>
   </div>`;
-}
-</script>
-
-<script>
-/* ===== НОВОСТИ ШТАБА — редактируйте здесь =====
-   Чтобы добавить новость, скопируйте строку и впишите свою:
-   {d:'дата', t:'текст новости'},        */
-const NEWS = [
- {d:'29.11', t:'Штаб обновлён: добавлены новости штаба и кнопка нашего Telegram — заходите в чат клана!'},
- {d:'29.11', t:'Собрания на ивенты и обсуждение гонов — теперь в Telegram. Ссылка на главной.'},
-];
-function newsHtml(){
- if(!NEWS || !NEWS.length) return '';
- return `<div class="panel" style="margin-top:16px"><h3>Что нового</h3>
-  ${NEWS.slice(0,3).map(n=>`<div class="news-item"><span class="news-date">${esc(n.d||'')}</span><span class="news-txt">${esc(n.t||'')}</span></div>`).join('')}
- </div>`;
 }
 </script>
 
@@ -1137,7 +1138,7 @@ function bossCard(b){
 /* ===== Тир-лист оружия (онлайн из Google Таблицы) ===== */
 let WPN_ONLINE=null, wSub=0;
 let gsWLastDiag={rows:0,matched:0,error:''};
-function wpDiagText(){ const d=gsWLastDiag||{}; const tot=(D.data&&D.data.weapons)?D.data.weapons.length:60; if(d.error) return 'Сборка 29.11u. Google Таблица: '+d.error+' — показаны встроенные оценки'; if(WPN_ONLINE) return 'Сборка 29.11u. Google Таблица (онлайн): сопоставлено '+(d.matched||Object.keys(WPN_ONLINE).length)+' из '+tot; return 'Сборка 29.11u. встроенные оценки (таблица ещё не прочитана)'; }
+function wpDiagText(){ const d=gsWLastDiag||{}; const tot=(D.data&&D.data.weapons)?D.data.weapons.length:60; if(d.error) return 'Сборка 29.11v. Google Таблица: '+d.error+' — показаны встроенные оценки'; if(WPN_ONLINE) return 'Сборка 29.11v. Google Таблица (онлайн): сопоставлено '+(d.matched||Object.keys(WPN_ONLINE).length)+' из '+tot; return 'Сборка 29.11v. встроенные оценки (таблица ещё не прочитана)'; }
 let WPF={q:(LS.get('wpQ','')||''),tier:(LS.get('wpTier','Все')||'Все'),rar:(LS.get('wpRare','Все')||'Все'),who:(LS.get('wpWho','Все')||'Все'),vs:(LS.get('wpVs','Все')||'Все'),sort:(LS.get('wpSort','best')||'best')};
 const WPN_TIERS=['S','A','B','C','D'];
 let WPN_RU2EN=null;
