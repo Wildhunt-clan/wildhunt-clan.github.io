@@ -1081,7 +1081,7 @@ function bossCard(b){
   <div class="notesbox"><h4>Заметки клана</h4><textarea id="nt-${b.id}" placeholder="Тактика, тайминги, кто что держит...">${esc(LS.get('note_'+b.id,''))}</textarea></div></div>`;
 }
 /* ===== Тир-лист оружия (онлайн из Google Таблицы) ===== */
-let WPN_ONLINE=null, WPN_DIAG={total:0,matched:0,msg:''}, wSub=0;
+let WPN_ONLINE=null, wSub=0;
 let WPF={q:(LS.get('wpQ','')||''),tier:(LS.get('wpTier','Все')||'Все'),rar:(LS.get('wpRare','Все')||'Все'),who:(LS.get('wpWho','Все')||'Все'),vs:(LS.get('wpVs','Все')||'Все'),sort:(LS.get('wpSort','best')||'best')};
 const WPN_TIERS=['S','A','B','C','D'];
 let WPN_RU2EN=null;
@@ -1091,9 +1091,17 @@ function wpFuzzy(k){ if(!WPN_ONLINE||!k) return null; const ks=Object.keys(WPN_O
 function enName(x){ return x.r.en || (wpRu2en()[wpNorm(x.w.name)] || x.w.name); }
 const WPN_GS2='1dVroC9337CItITot7ZOMFIWW9bo61BBcKCIRAUaT4SE';
 const WPN_EN2RU={"ankh": "Анкх", "grail": "Грааль", "kladenets": "Кладенец", "excalibur": "Экскалибур", "imhullu": "Имхуллу", "inannor": "Инаннор", "mjolnir": "Мьёльнир", "namsaru": "Намсару", "amenonuboko": "Амэ-но-Нубоко", "heshikiri": "Хэсикири", "worldsplitt": "Раскалыватель миров", "worldsplitter": "Раскалыватель миров", "forgefire": "Пламя кузницы", "pridwen": "Придвен", "bident": "Двузубец", "hydraclub": "Палица Гидры", "artofwar": "Искусство войны", "aegis": "Эгида", "thunderbolt": "Громовая стрела", "aten": "Атон", "hrunting": "Хрунтинг", "tecpatl": "Текпатль", "huntress": "Охотница", "galatine": "Галатин", "hildglans": "Хильдгланс", "divinebow": "Божественный лук", "tepoztopilli": "Тепостопилли", "thunderhammer": "Громовой молот", "tlako": "Тлако", "goldenbow": "Золотой лук", "cursedblade": "Проклятый клинок", "tetsubo": "Тэцубо", "redlust": "Кровавая жажда", "bloodlust": "Кровавая жажда", "bonescythe": "Костяная коса", "diseasedtalons": "Заражённые когти", "chilheart": "Ледяное сердце", "chillheart": "Ледяное сердце", "seaspear": "Морское копьё", "fangtianhuaji": "Фантянь хуацзи", "gram": "Грам", "sharur": "Шарур", "clarent": "Кларент", "crescentblade": "Клинок полумесяца", "hook": "Крюк", "fanaxe": "Веерный топор", "axe": "Секира", "hanjian": "Хань цзянь", "katana": "Катана", "khopesh": "Хопеш", "dagger": "Кинжал", "lyre": "Лира", "macuahuitl": "Макуауитль", "naginata": "Нагината", "oxhorn": "Бычий рог", "oxtonquespear": "Копьё «Бычий язык»", "oxtonguespear": "Копьё «Бычий язык»", "pelta": "Пельта", "rogatina": "Рогатина", "scimitar": "Скимитар", "sistrum": "Систр", "spartanshield": "Спартанский щит", "xiuhcoatl": "Шошокоатль", "yumi": "Юми"};
-const WPN_RATE={"эгида": {"tier": "C", "score": "8", "note": "", "who": "Инвокер · ДД", "vs": "Боссы + мобы"}, "амэнонубоко": {"tier": "A", "score": "11,5", "note": "", "who": "ДД", "vs": "Боссы + мобы"}, "анкх": {"tier": "S", "score": "21", "note": "> 18", "who": "Инвокер · ДД", "vs": "Боссы"}, "искусствовойны": {"tier": "B", "score": "9", "note": "", "who": "ДД", "vs": "Боссы + мобы"}, "атон": {"tier": "C", "score": "6,5", "note": "", "who": "ДД", "vs": "Боссы"}, "двузубец": {"tier": "B", "score": "9,6", "note": "", "who": "Инвокер · ДД", "vs": "Мобы"}, "экскалибур": {"tier": "S", "score": "17,5", "note": "", "who": "Танк · ДД", "vs": "Боссы + мобы"}, "пламякузницы": {"tier": "B", "score": "10,5", "note": "> 8 - 10,5", "who": "ДД", "vs": "Мобы"}, "грааль": {"tier": "S", "score": "20", "note": "", "who": "ДД", "vs": "Боссы + мобы"}, "хэсикири": {"tier": "B", "score": "10,8", "note": "", "who": "Танк · ДД", "vs": "Боссы"}, "хрунтинг": {"tier": "C", "score": "6", "note": "", "who": "Танк · ДД", "vs": "Мобы"}, "палицагидры": {"tier": "B", "score": "9,6", "note": "", "who": "ДД", "vs": "Боссы"}, "имхуллу": {"tier": "A", "score": "16", "note": "> 10,5 - 16", "who": "Инвокер · ДД", "vs": "Боссы + мобы"}, "инаннор": {"tier": "A", "score": "15,6", "note": "", "who": "Инвокер · ДД", "vs": "Мобы"}, "кладенец": {"tier": "S", "score": "18", "note": "", "who": "ДД", "vs": "Боссы + мобы"}, "мьельнир": {"tier": "A", "score": "14,4", "note": "", "who": "ДД", "vs": "Боссы + мобы"}, "намсару": {"tier": "A", "score": "12,6", "note": "", "who": "Инвокер · ДД", "vs": "Боссы + мобы"}, "придвен": {"tier": "B", "score": "10", "note": "", "who": "Танк · ДД", "vs": "Боссы + мобы"}, "громоваястрела": {"tier": "C", "score": "7,2", "note": "", "who": "ДД", "vs": "Боссы + мобы"}, "раскалывательмиров": {"tier": "B", "score": "10,8", "note": "", "who": "ДД", "vs": "Боссы"}, "костянаякоса": {"tier": "C", "score": "7", "note": "", "who": "ДД", "vs": "Мобы"}, "ледяноесердце": {"tier": "", "score": "", "note": "", "who": "Инвокер · ДД", "vs": "Боссы + мобы"}, "кларент": {"tier": "D", "score": "", "note": "", "who": "Танк · ДД", "vs": "Боссы"}, "проклятыйклинок": {"tier": "C", "score": "8,4", "note": "", "who": "Инвокер", "vs": "Боссы + мобы"}, "зараженныекогти": {"tier": "C", "score": "6,6", "note": "", "who": "ДД", "vs": "Мобы"}, "божественныйлук": {"tier": "B", "score": "9,4", "note": "", "who": "ДД", "vs": "Боссы + мобы"}, "фантяньхуацзи": {"tier": "", "score": "", "note": "", "who": "Танк · ДД", "vs": "Мобы"}, "галатин": {"tier": "A", "score": "12", "note": "", "who": "Танк · ДД", "vs": "Боссы + мобы"}, "золотойлук": {"tier": "C", "score": "8,4", "note": "", "who": "Инвокер · ДД", "vs": "Боссы + мобы"}, "грам": {"tier": "", "score": "", "note": "", "who": "ДД", "vs": "Боссы"}, "хильдгланс": {"tier": "B", "score": "10,2", "note": "", "who": "ДД", "vs": "Боссы + мобы"}, "охотница": {"tier": "A", "score": "12,5", "note": "", "who": "ДД", "vs": "Боссы + мобы"}, "кроваваяжажда": {"tier": "C", "score": "7,5", "note": "", "who": "ДД", "vs": "Мобы"}, "морскоекопье": {"tier": "", "score": "", "note": "", "who": "Инвокер · ДД", "vs": "Боссы + мобы"}, "шарур": {"tier": "D", "score": "", "note": "", "who": "Инвокер · ДД", "vs": "Боссы + мобы"}, "текпатль": {"tier": "A", "score": "15,6", "note": "> 10,5 - 16", "who": "Инвокер", "vs": "Боссы"}, "тепостопилли": {"tier": "B", "score": "10", "note": "", "who": "ДД", "vs": "Боссы + мобы"}, "тэцубо": {"tier": "C", "score": "8", "note": "", "who": "ДД", "vs": "Мобы"}, "громовоймолот": {"tier": "B", "score": "10", "note": "", "who": "ДД", "vs": "Боссы + мобы"}, "тлако": {"tier": "C", "score": "8,8", "note": "", "who": "Танк · ДД", "vs": "Боссы"}, "клинокполумесяца": {"tier": "", "score": "", "note": "", "who": "ДД", "vs": "Боссы + мобы"}, "крюк": {"tier": "", "score": "", "note": "", "who": "ДД", "vs": "Боссы + мобы"}, "веерныйтопор": {"tier": "C", "score": "", "note": "", "who": "ДД", "vs": "Боссы + мобы"}, "секира": {"tier": "", "score": "", "note": "", "who": "Танк · ДД", "vs": "Боссы + мобы"}, "ханьцзянь": {"tier": "", "score": "", "note": "", "who": "Инвокер · ДД", "vs": "Боссы + мобы"}, "катана": {"tier": "", "score": "", "note": "", "who": "ДД", "vs": "Боссы + мобы"}, "хопеш": {"tier": "", "score": "", "note": "", "who": "Инвокер", "vs": "Боссы + мобы"}, "кинжал": {"tier": "", "score": "", "note": "", "who": "ДД", "vs": "Боссы + мобы"}, "лира": {"tier": "C", "score": "", "note": "", "who": "ДД", "vs": "Боссы + мобы"}, "макуауитль": {"tier": "", "score": "", "note": "", "who": "ДД", "vs": "Боссы + мобы"}, "нагината": {"tier": "", "score": "", "note": "", "who": "Инвокер · ДД", "vs": "Боссы + мобы"}, "бычийрог": {"tier": "B", "score": "", "note": "", "who": "Инвокер", "vs": "Боссы"}, "копьебычийязык": {"tier": "B", "score": "", "note": "", "who": "ДД", "vs": "Боссы + мобы"}, "пельта": {"tier": "", "score": "", "note": "", "who": "Танк · ДД", "vs": "Боссы + мобы"}, "рогатина": {"tier": "", "score": "", "note": "", "who": "ДД", "vs": "Боссы + мобы"}, "скимитар": {"tier": "", "score": "", "note": "", "who": "ДД", "vs": "Боссы + мобы"}, "систр": {"tier": "", "score": "", "note": "", "who": "ДД", "vs": "Боссы + мобы"}, "спартанскийщит": {"tier": "", "score": "", "note": "", "who": "ДД", "vs": "Боссы + мобы"}, "шошокоатль": {"tier": "", "score": "", "note": "", "who": "Танк · ДД", "vs": "Боссы"}, "юми": {"tier": "", "score": "", "note": "", "who": "ДД", "vs": "Боссы + мобы"}};
+const WPN_RATE={"эгида": {"tier": "C", "score": "8", "note": "", "who": "Инвокер · ДД", "vs": "Боссы + мобы"}, "амэнонубоко": {"tier": "A", "score": "11,5", "note": "", "who": "ДД", "vs": "Боссы + мобы"}, "анкх": {"tier": "S", "score": "21", "note": "> 18", "who": "Инвокер · ДД", "vs": "Боссы"}, "искусствовойны": {"tier": "B", "score": "9", "note": "", "who": "ДД", "vs": "Боссы + мобы"}, "атон": {"tier": "C", "score": "6,5", "note": "", "who": "ДД", "vs": "Боссы"}, "двузубец": {"tier": "B", "score": "9,6", "note": "", "who": "Инвокер · ДД", "vs": "Мобы"}, "экскалибур": {"tier": "S", "score": "17,5", "note": "", "who": "Танк · ДД", "vs": "Боссы + мобы"}, "пламякузницы": {"tier": "B", "score": "10,5", "note": "> 8 - 10,5", "who": "ДД", "vs": "Мобы"}, "грааль": {"tier": "S", "score": "20", "note": "", "who": "ДД", "vs": "Боссы + мобы"}, "хэсикири": {"tier": "B", "score": "10,8", "note": "", "who": "Танк · ДД", "vs": "Боссы"}, "хрунтинг": {"tier": "C", "score": "6", "note": "", "who": "Танк · ДД", "vs": "Мобы"}, "палицагидры": {"tier": "B", "score": "9,6", "note": "", "who": "ДД", "vs": "Боссы"}, "имхуллу": {"tier": "A", "score": "16", "note": "> 10,5 - 16", "who": "Инвокер · ДД", "vs": "Боссы + мобы"}, "инаннор": {"tier": "A", "score": "15,6", "note": "", "who": "Инвокер · ДД", "vs": "Мобы"}, "кладенец": {"tier": "S", "score": "18", "note": "", "who": "ДД", "vs": "Боссы + мобы"}, "мьельнир": {"tier": "A", "score": "14,4", "note": "", "who": "ДД", "vs": "Боссы + мобы"}, "намсару": {"tier": "A", "score": "12,6", "note": "", "who": "Инвокер · ДД", "vs": "Боссы + мобы"}, "придвен": {"tier": "B", "score": "10", "note": "", "who": "Танк · ДД", "vs": "Боссы + мобы"}, "громоваястрела": {"tier": "C", "score": "7,2", "note": "", "who": "ДД", "vs": "Боссы + мобы"}, "раскалывательмиров": {"tier": "B", "score": "10,8", "note": "", "who": "ДД", "vs": "Боссы"}, "костянаякоса": {"tier": "C", "score": "7", "note": "", "who": "ДД", "vs": "Мобы"}, "ледяноесердце": {"tier": "C", "score": "6,5", "note": "", "who": "Инвокер · ДД", "vs": "Боссы + мобы"}, "кларент": {"tier": "D", "score": "4", "note": "", "who": "Танк · ДД", "vs": "Боссы"}, "проклятыйклинок": {"tier": "C", "score": "8,4", "note": "", "who": "Инвокер", "vs": "Боссы + мобы"}, "зараженныекогти": {"tier": "C", "score": "6,6", "note": "", "who": "ДД", "vs": "Мобы"}, "божественныйлук": {"tier": "B", "score": "9,4", "note": "", "who": "ДД", "vs": "Боссы + мобы"}, "фантяньхуацзи": {"tier": "C", "score": "6", "note": "", "who": "Танк · ДД", "vs": "Мобы"}, "галатин": {"tier": "A", "score": "12", "note": "", "who": "Танк · ДД", "vs": "Боссы + мобы"}, "золотойлук": {"tier": "C", "score": "8,4", "note": "", "who": "Инвокер · ДД", "vs": "Боссы + мобы"}, "грам": {"tier": "D", "score": "5,5", "note": "", "who": "ДД", "vs": "Боссы"}, "хильдгланс": {"tier": "B", "score": "10,2", "note": "", "who": "ДД", "vs": "Боссы + мобы"}, "охотница": {"tier": "A", "score": "12,5", "note": "", "who": "ДД", "vs": "Боссы + мобы"}, "кроваваяжажда": {"tier": "C", "score": "7,5", "note": "", "who": "ДД", "vs": "Мобы"}, "морскоекопье": {"tier": "C", "score": "6,4", "note": "", "who": "Инвокер · ДД", "vs": "Боссы + мобы"}, "шарур": {"tier": "D", "score": "4,2", "note": "", "who": "Инвокер · ДД", "vs": "Боссы + мобы"}, "текпатль": {"tier": "A", "score": "15,6", "note": "> 10,5 - 16", "who": "Инвокер", "vs": "Боссы"}, "тепостопилли": {"tier": "B", "score": "10", "note": "", "who": "ДД", "vs": "Боссы + мобы"}, "тэцубо": {"tier": "C", "score": "8", "note": "", "who": "ДД", "vs": "Мобы"}, "громовоймолот": {"tier": "B", "score": "10", "note": "", "who": "ДД", "vs": "Боссы + мобы"}, "тлако": {"tier": "C", "score": "8,8", "note": "", "who": "Танк · ДД", "vs": "Боссы"}, "клинокполумесяца": {"tier": "D", "score": "2", "note": "", "who": "ДД", "vs": "Боссы + мобы"}, "крюк": {"tier": "D", "score": "3,6", "note": "", "who": "ДД", "vs": "Боссы + мобы"}, "веерныйтопор": {"tier": "C", "score": "7,5", "note": "", "who": "ДД", "vs": "Боссы + мобы"}, "секира": {"tier": "D", "score": "2,4", "note": "", "who": "Танк · ДД", "vs": "Боссы + мобы"}, "ханьцзянь": {"tier": "D", "score": "3,2", "note": "", "who": "Инвокер · ДД", "vs": "Боссы + мобы"}, "катана": {"tier": "C", "score": "6", "note": "", "who": "ДД", "vs": "Боссы + мобы"}, "хопеш": {"tier": "D", "score": "5,4", "note": "", "who": "Инвокер", "vs": "Боссы + мобы"}, "кинжал": {"tier": "D", "score": "3", "note": "", "who": "ДД", "vs": "Боссы + мобы"}, "лира": {"tier": "C", "score": "6,5", "note": "", "who": "ДД", "vs": "Боссы + мобы"}, "макуауитль": {"tier": "D", "score": "3,5", "note": "", "who": "ДД", "vs": "Боссы + мобы"}, "нагината": {"tier": "C", "score": "6,4", "note": "", "who": "Инвокер · ДД", "vs": "Боссы + мобы"}, "бычийрог": {"tier": "B", "score": "9,6", "note": "", "who": "Инвокер", "vs": "Боссы"}, "копьебычийязык": {"tier": "B", "score": "9", "note": "", "who": "ДД", "vs": "Боссы + мобы"}, "пельта": {"tier": "B", "score": "10,5", "note": "", "who": "Танк · ДД", "vs": "Боссы + мобы"}, "рогатина": {"tier": "D", "score": "3", "note": "", "who": "ДД", "vs": "Боссы + мобы"}, "скимитар": {"tier": "D", "score": "2,5", "note": "", "who": "ДД", "vs": "Боссы + мобы"}, "систр": {"tier": "D", "score": "3", "note": "", "who": "ДД", "vs": "Боссы + мобы"}, "спартанскийщит": {"tier": "D", "score": "4,8", "note": "", "who": "ДД", "vs": "Боссы + мобы"}, "шошокоатль": {"tier": "D", "score": "5,2", "note": "", "who": "Танк · ДД", "vs": "Боссы"}, "юми": {"tier": "D", "score": "4", "note": "", "who": "ДД", "vs": "Боссы + мобы"}};
 function wpNorm(s){ return String(s||'').toLowerCase().replace(/\u0451/g,'\u0435').replace(/[^a-z\u0430-\u044f0-9]/gi,''); }
-function wpRate(name){ const k=wpNorm(name); if(WPN_ONLINE){ if(WPN_ONLINE[k]) return WPN_ONLINE[k]; const f=wpFuzzy(k); if(f) return f; } return WPN_RATE[k]||null; }
+function wpRate(name){
+  const k=wpNorm(name); const base=WPN_RATE[k]||null;
+  let o=null; if(WPN_ONLINE){ o=WPN_ONLINE[k]||wpFuzzy(k); }
+  if(o){
+    if(!o.score&&base){ o=Object.assign({},o,{score:base.score,tier:o.tier||base.tier,who:o.who||base.who,vs:o.vs||base.vs,note:o.note||base.note,rar:o.rar||base.rar}); }
+    return o;
+  }
+  return base;
+}
 function wpList(){
   let list=D.data.weapons.map(w=>({w:w,r:wpRate(w.name)})).filter(x=>x.r);
   if(WPF.tier!=='Все') list=list.filter(x=>x.r.tier===WPF.tier);
@@ -1201,7 +1209,7 @@ function renderWpnTier(){
     <div style="overflow-x:auto;max-height:64vh;overflow-y:auto"><table>
       <thead><tr><th>Тир</th><th>Балл</th><th>Оружие</th><th>Редкость</th><th>Кому</th><th>Против кого</th></tr></thead>
       <tbody id="wpTBody">${wpRowsHtml(wpList())}</tbody></table></div>
-    <div class="muted" style="margin-top:8px">Клик по строке — раскрыть эффект оружия и примечание. Источник: ${WPN_ONLINE?('Google Таблица (онлайн): строк '+WPN_DIAG.total+', сопоставлено '+WPN_DIAG.matched+' из '+D.data.weapons.length):'встроенные оценки'}${WPN_DIAG.msg?' · '+WPN_DIAG.msg:''} <button class="chip" style="margin-left:6px;padding:2px 10px" onclick="loadGSW(true)">обновить</button>.</div>
+    <div class="muted" style="margin-top:8px">Клик по строке — раскрыть эффект оружия и примечание. Источник: ${window.WPN_GS_STATUS||'встроенные оценки'} <button class="btn mini ghost" onclick="loadGSW(true)">обновить</button></div>
   </div>`;
 }
 function renderWeapons(){
@@ -1225,70 +1233,71 @@ function pickWpn(i){ wSub=i; LS.set('wpnSub',i);
   if(i===1) renderWpnTier(); else renderWeaponsList();
 }
 function gsWApply(rows){
-  const out={}; let curRar='', lastTier='', hdr=null, total=0;
-  const RARRE=[[/legend/i,'Легендарное'],[/epic/i,'Эпическое'],[/rare/i,'Редкое'],[/легендар/i,'Легендарное'],[/эпич/i,'Эпическое'],[/редк/i,'Редкое']];
-  const COL={tier:['tier','тир'],name:['name','название','оружие','weapon'],rating:['rating','балл','баллы','оценка','score'],cd:['cd','кд'],faction:['faction','фракция'],features:['features','особенности','эффект'],boss:['boss','боссы','босс'],mobs:['mobs','мобы','моб'],dd:['dd','дд'],invk:['invk','invoker','инвокер'],tank:['tank','танк']};
-  const KNOWN=[]; for(const k in COL) COL[k].forEach(v=>KNOWN.push(v));
+  const out={}; let curRar='', lastTier='';
+  const RAR=[[/legend|легендар/i,'Легендарное'],[/epic|эпич/i,'Эпическое'],[/rare|редк/i,'Редкое']];
   rows.forEach(r=>{
     const cells=r.map(c=>String(c==null?'':c).trim());
     const ne=cells.filter(c=>c);
-    if(ne.length===1){
-      const s=ne[0].toLowerCase();
-      if(/weapon|оруж/i.test(s)){ let rr=''; for(const rr0 of RARRE){ if(rr0[0].test(s)){ rr=rr0[1]; break; } } curRar=rr||ne[0]; return; }
-      if(hdr) return;
+    if(!ne.length) return;
+    if(ne.length<=2 && /weapon|оружи/i.test(ne[0])){
+      for(const q of RAR){ if(q[0].test(ne[0])){ curRar=q[1]; break; } }
+      lastTier=''; return;
     }
-    if(!hdr){
-      const low=cells.map(c=>c.toLowerCase());
-      let hit=0; for(const key in COL){ if(COL[key].some(v=>low.indexOf(v)>=0)) hit++; }
-      if(hit>=3) hdr=low;
-      return;
+    if(ne.some(c=>/^rating$/i.test(c)) && ne.some(c=>/features/i.test(c))) return;
+    let iN=-1;
+    for(let i=0;i<Math.min(cells.length,6);i++){
+      const c=cells[i]; if(!c) continue;
+      if(WPN_EN2RU[wpNorm(c)]||WPN_RATE[wpNorm(c)]){ iN=i; break; }
     }
-    const gi=h=>{ for(const v of COL[h]){ const ix=hdr.indexOf(v); if(ix>=0) return ix; } return -1; };
-    const iN=gi('name'); if(iN<0) return;
-    const name=cells[iN]||''; if(!name||/^(tier|тир)$/i.test(name)) return;
-    total++;
-    const iT=gi('tier');
-    let tier=(iT>=0&&cells[iT])?cells[iT].toUpperCase():lastTier; lastTier=tier;
-    const iR=gi('rating'); const score=iR>=0?cells[iR]:'';
-    const has=(i,vals)=>i>=0&&vals.indexOf(cells[i].toLowerCase())>=0;
-    const OKV=['yes','да','1','+','x','✓'];
-    const who=[]; if(has(gi('dd'),OKV))who.push('ДД'); if(has(gi('invk'),OKV))who.push('Инвокер'); if(has(gi('tank'),OKV))who.push('Танк');
-    const vs=[]; if(has(gi('boss'),OKV))vs.push('Боссы'); if(has(gi('mobs'),OKV))vs.push('Мобы');
-    let note='';
-    const start=(gi('tank')>=0?gi('tank')+1:cells.length);
-    for(let i=start;i<cells.length;i++){ if(cells[i] && KNOWN.indexOf(hdr[i])<0){ note=note?note+' · '+cells[i]:cells[i]; } }
-    const enKey=wpNorm(name); let ru=name;
-    if(WPN_EN2RU[enKey]) ru=WPN_EN2RU[enKey];
-    const rec={tier:tier,score:score,who:who.join(' · '),vs:vs.join(' · '),note:note,
-      rar:curRar||'',cd:gi('cd')>=0?cells[gi('cd')]:'',fac:gi('faction')>=0?cells[gi('faction')]:'',
-      feat:gi('features')>=0?cells[gi('features')]:'',en:name};
-    const rk=wpNorm(ru); out[rk]=rec;
-    if(enKey && enKey!==rk) out[enKey]=rec;
+    if(iN<0) return;
+    const name=cells[iN];
+    let tier='';
+    for(let i=iN-1;i>=0;i--){ const c=cells[i]; if(c&&c.length===1&&/^[sabcd]$/i.test(c)){ tier=c.toUpperCase(); break; } }
+    if(tier) lastTier=tier; else tier=lastTier;
+    let score='';
+    for(let i=iN+1;i<cells.length;i++){ const c=cells[i]; if(/^\d+([.,]\d+)?$/.test(c)){ score=c; break; } }
+    const ru=WPN_EN2RU[wpNorm(name)]||name;
+    out[wpNorm(ru)]={tier:tier,score:score,who:'',vs:'',note:'',
+      rar:curRar||'',cd:'',fac:'',feat:'',en:name};
   });
-  const m = D.data.weapons.filter(w=>out[wpNorm(w.name)]).length;
-  WPN_DIAG={total:total, matched:m, msg: total?('строк в таблице '+total+', сопоставлено '+m+' из '+D.data.weapons.length):''};
-  if(total && !m) WPN_DIAG.msg='строки не распознаны — проверьте заголовки и названия';
   return out;
 }
+window.WPN_GS_STATUS='встроенные оценки';
 function loadGSW(force){
   try{
-    if(!force){ const c=LS.get('wpCache',null); if(c&&c.data&&Date.now()-(c.t||0)<600000){ WPN_ONLINE=c.data; return; } }
+    if(!force){
+      const c=LS.get('wpCache',null);
+      if(c&&c.data&&Date.now()-(c.t||0)<600000){ WPN_ONLINE=c.data; window.WPN_GS_STATUS=(c.st||'онлайн (кэш)')+' · кэш'; return; }
+    }
+    window.WPN_GS_STATUS='загрузка Google Таблицы…';
     const B='https://docs.google.com/spreadsheets/d/'+WPN_GS2;
-    const sheet=encodeURIComponent('Оружие');
-    const urls=[B+'/gviz/tq?tqx=out:csv&sheet='+sheet, B+'/export?format=csv&sheet='+sheet, B+'/gviz/tq?tqx=out:csv', B+'/export?format=csv'];
+    const SH='&sheet='+encodeURIComponent('Оружие');
+    const urls=[B+'/gviz/tq?tqx=out:csv'+SH, B+'/gviz/tq?tqx=out:csv', B+'/export?format=csv'+SH, B+'/export?format=csv'];
+    let lastErr='';
     (function tryW(i){
-      if(i>=urls.length){ WPN_DIAG.msg='сбой загрузки — показаны встроенные оценки; откройте доступ к таблице «Все, у кого есть ссылка»'; if(curGear===0) renderWeapons(); return; }
-      fetch(urls[i]).then(r=> r.ok? r.text(): Promise.reject(new Error('HTTP '+r.status))).then(t=>{
-        if(/accounts\.google\.com|ServiceLogin/i.test(t.slice(0,600))) throw new Error('нет доступа (запрос страницы входа)');
-        if(!t||t.length<50) throw new Error('пустой ответ');
-        const data=gsWApply(gsParseCSV(t));
-        if(Object.keys(data).length){ WPN_ONLINE=data; LS.set('wpCache',{t:Date.now(),data:data}); }
+      if(i>=urls.length){
+        window.WPN_GS_STATUS='сбой загрузки: '+(lastErr||'нет ответа')+' — показаны встроенные оценки';
+        console.warn('WP:', window.WPN_GS_STATUS);
         if(curGear===0) renderWeapons();
-      }).catch(e=>{ WPN_DIAG.msg='сбой загрузки: '+(e&&e.message?e.message:'ошибка сети'); tryW(i+1); });
+        return;
+      }
+      fetch(urls[i]).then(r=> r.ok? r.text(): Promise.reject(new Error('HTTP '+r.status))).then(t=>{
+        if(!t||t.length<50) throw new Error('пустой ответ');
+        if(/<html|Sign in|accounts\.google/i.test(t.slice(0,500))) throw new Error('нет доступа к таблице');
+        const data=gsWApply(gsParseCSV(t));
+        const n=Object.keys(data).length;
+        if(n){
+          WPN_ONLINE=data;
+          window.WPN_GS_STATUS='Google Таблица (онлайн): сопоставлено '+n+' из 60';
+          LS.set('wpCache',{t:Date.now(),data:data,st:window.WPN_GS_STATUS});
+        } else {
+          window.WPN_GS_STATUS='таблица прочитана, но строки не распознаны — показаны встроенные оценки';
+        }
+        if(curGear===0) renderWeapons();
+      }).catch(e=>{ lastErr=(e&&e.message)||'ошибка'; tryW(i+1); });
     })(0);
-  }catch(e){ WPN_DIAG.msg='сбой загрузчика: '+(e&&e.message||e); }
+  }catch(e){ window.WPN_GS_STATUS='сбой загрузчика: '+(e&&e.message||e); console.warn('WP:',e); }
 }
-
 const GEARS=[['Оружие','sub-weapons','renderWeapons'],['Сеты','sub-sets','renderSets'],['Импринты','sub-imprints','renderImprints'],['Эффекты','sub-effects','renderEffects']];
 let curGear=0, curBoss=0, curHeroSub=0;
 function subsMark(el,idx){ el.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('on',j===idx)); }
