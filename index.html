@@ -77,6 +77,7 @@ button.btn.danger{background:linear-gradient(#8a2c1e,#5a1c10);color:#ffd9c4}
 .wimg{border-radius:8px;overflow:hidden;border:1px solid #ffffff26;background:#120c06;display:flex;align-items:center;justify-content:center}
 .wimg img{width:100%;height:100%;object-fit:contain;object-position:center;display:block}
 .wph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:46px;color:#6b5a3e;background:#120c06}
+.impph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:40px;color:#6b5a3e;background:#120c06}
 .wpico{display:inline-block;width:30px;height:30px;vertical-align:middle;margin-right:6px;border-radius:6px;overflow:hidden;background:#120c06;border:1px solid #ffffff22}
 .wpico img{width:100%;height:100%;object-fit:cover}
 @keyframes wakeUp{0%{opacity:0;transform:translateY(8px) scale(.97)}55%{box-shadow:0 0 22px rgba(255,213,74,.35)}100%{opacity:1;transform:none;box-shadow:0 0 0 rgba(255,213,74,0)}}
@@ -637,17 +638,20 @@ function renderImprints(){
     <div class="subtabs" id="impSubTabs">
       <button onclick="pickImp(0)">Описания</button>
       <button onclick="pickImp(1)">Тир-лист</button>
+      <button onclick="pickImp(2)">Карточки</button>
     </div>
     <div id="imp-desc" class="subpane"></div>
-    <div id="imp-tier" class="subpane" style="display:none"></div>`;
+    <div id="imp-tier" class="subpane" style="display:none"></div>
+    <div id="imp-cards" class="subpane" style="display:none"></div>`;
   pickImp(LS.get('impSub',0));
 }
 function pickImp(i){
   LS.set('impSub',i);
   document.getElementById('imp-desc').style.display = (i===0)?'block':'none';
   document.getElementById('imp-tier').style.display = (i===1)?'block':'none';
+  document.getElementById('imp-cards').style.display = (i===2)?'block':'none';
   subsMark($('#impSubTabs'),i);
-  if(i===1) renderImpTier(); else renderImpDesc();
+  if(i===2) renderImpCards(); else if(i===1) renderImpTier(); else renderImpDesc();
 }
 function renderImpDesc(){
   $('#imp-desc').innerHTML = `
@@ -657,7 +661,7 @@ function renderImpDesc(){
     <div style="overflow-x:auto;max-height:64vh;overflow-y:auto"><table id="it"><thead><tr><th>№</th><th>Название</th><th>Герой</th><th>Эффект</th><th>Примечание</th></tr></thead>
     <tbody id="itbody">${D.data.imprints.map(i=>`<tr>
       <td class="muted">${esc(i.num)}</td><td><b>${esc(i.name)}</b></td>
-      <td><span class="pill" style="cursor:pointer" onclick="openHero(${JSON.stringify(i.hero).replace(/"/g,'&quot;')})">${esc(i.hero)}</span></td>
+      <td><span class="wpico" style="width:26px;height:26px">${impIconTag(i.hero)}</span> <span class="pill" style="cursor:pointer" onclick="openHero(${JSON.stringify(impHero(i.hero)).replace(/"/g,'&quot;')})">${esc(heroRU(i.hero))}</span></td>
       <td>${esc(i.effect)}</td><td class="muted">${esc(i.note)}</td>
     </tr>`).join('')}</tbody></table></div>
   </div>`;
@@ -686,7 +690,7 @@ function impFilterList(){
   else list.sort((a,b)=> (parseInt(a.imp.num,10)||0)-(parseInt(b.imp.num,10)||0));
   return list;
 }
-/* wpgs 29.11w14: словари импринтов (EN/RU) и редкости */
+/* wpgs 29.11w15: словари импринтов (EN/RU) и редкости */
 const IMP_EN={"Эпоха возрождения": "Age of Rebirth", "Древняя сила": "Ancient Might", "Благословение Грааля": "Grail's Blessing", "Благословение озера": "Lake's Blessing", "Дыхание жизни": "Breath of Life", "Разъяренный монстр": "Enraged Monster", "Вечный тлен": "Eternal Decay", "Вечный обманщик": "Eternal Trickster", "Око Ра": "Eye of Ra", "Око бури": "Eye of the Storm", "Соколиный рывок": "Falcon Charge", "Защита от огненной стихии": "Ward of Fire", "Ледяная кровь": "Icy Blood", "Предвидение": "Prescience", "Дар изобретательности": "Gift of Ingenuity", "Приземленный рывок": "Grounded Dash", "Оковы Хельхейма": "Helheim's Chains", "Внушительное присутствие": "Imposing Presence", "Суд Диюя": "Judgment of Diyu", "Хранитель Грааля": "Grail Keeper", "Царь богов": "King of Gods", "Отпечаток Белобога": "Mark of Belobog", "Взгляд Медузы": "Medusa's Gaze", "Объятия матери": "Mother's Embrace", "Мотивация": "Motivation", "Первозданное возвращение": "Primordial Return", "Пророческая мудрость": "Prophetic Wisdom", "Бушующий огонь внутри": "Burning Fire Within", "Запах крови": "Scent of Blood", "Небесный страж": "Celestial Guardian", "Солнечный указ": "Solar Edict", "Извержение души": "Soul Eruption", "Статический поток": "Static Flow", "Зловоние Шибальбы": "Xibalba's Stench", "Симфония ночи": "Symphony of the Night", "Нечестивые ветры": "Unholy Winds", "Объединить королевства": "Unite the Kingdoms", "Бдительность Авангарда": "Vanguard Vigilance", "Вуаль преломления": "Refracting Veil", "Неистовый воин": "Furious Warrior", "Взвешивание": "Weighing", "От нуля до героя": "Zero to Hero", "Очищение пламенем": "Purifying Flames", "Благословение Нила": "Nile's Blessing", "Жажда крови": "Bloodlust", "Великий архитектор": "Great Architect", "Баланс Маата": "Balance of Maat", "Вечная злоба": "Eternal Malice", "Хвала солнцу": "Praise the Sun", "Территориальный гнев": "Territorial Wrath", "Слуга Атена": "Aten's Servant", "Невольный узурпатор": "Reluctant Usurper", "Генерал Нила": "General of the Nile", "Проклятие фараона": "Pharaoh's Curse", "Убийца гигантов": "Giant Slayer", "Эгида валькирии": "Valkyrie's Aegis", "Возмездие стаи": "Pack Vengeance", "Тактика стаи": "Pack Tactics", "Холодные глубины": "Cold Depths", "Скандинавское предвидение": "Nordic Foresight", "Дева Мидгарда": "Maiden of Midgard", "Повелитель Мидгарда": "Lord of Midgard", "Ясновидение": "Clairvoyance", "Кожа драконьего рога": "Drake Hide", "Зимнее мастерство": "Winter Mastery", "Отряд": "Warband", "Клятва молчания": "Oath of Silence", "Мучительная гниль": "Agonizing Rot", "Благородный мученик": "Noble Martyr", "Отважная преданность": "Valiant Devotion", "Колоссальная стойкость": "Colossal Stamina", "Обмен ударами": "Exchange of Blows", "Руины Камелота": "Ruins of Camelot", "Сопротивление искушению": "Resisting Temptation", "Теневое мастерство": "Shadow Mastery", "Призыв правосудия": "Summoning Justice", "Отвага глупца": "Fool's Courage", "Эхо сердца": "Echo of the Heart", "Рыцарь охоты": "Knight of the Hunt", "Решимость влюблённых": "Lovers' Resolve", "Путеводный свет": "Guiding Light", "Противостояние судьбе": "Defying Fate", "Послушники плоти": "Acolytes of Flesh", "Конец экстаза": "End of Ecstasy", "Материнская аура": "Maternal Aura", "Предвидение Шарура": "Sharur's Foresight", "Окаменевшая магма": "Petrified Magma", "Дикарь": "Savage", "Ученый Хаммурапи": "Scholar of Hammurabi", "Непреложное повеление": "Unwavering Command", "Приветственная вечеринка": "Welcome Party", "Смертельная тень": "Deadly Shadow", "Шаманская кража": "Shaman's Theft", "Дар Кицунэ": "Kitsune's Gift", "Клятва мести": "Oath of Vengeance", "Страж врат": "Gatekeeper", "Честное сердце, прямой путь": "Honest Heart, Straight Path", "Прилив и отлив": "Ebb and Flow", "Глоток беды": "Gulp of Doom", "Багровый берсерк": "Crimson Berserk", "Метка зла": "Mark of Evil", "Навязчивый ужас": "Obsessive Dread", "Призыв из загробного мира": "Call from Beyond", "Восходящий поток": "Updraft", "Непоколебимая Онна-Муся": "Unshakable Onna-Musha", "Доблесть ахейцев": "Achaean Valor", "Спартанская решимость": "Spartan Resolve", "Обман путешественника": "Traveler's Trick", "Хаотическая диффузия": "Chaotic Diffusion", "Сдвиг реальности": "Reality Shift", "Пленённые жертвы": "Captured Prey", "Пир силы": "Feast of Strength", "Песнь возмездия": "Song of Vengeance", "Сила в единстве": "Strength in Unity", "Восковые крылья": "Wax Wings", "Красная дымка": "Red Haze", "Поэтический резонанс": "Poetic Resonance", "Серенада": "Serenade", "Двойная мотивация": "Double Motivation", "Дуэлянт-близнец": "Twin Duelist", "Пир с содранной кожей": "Flayed Feast", "Цветение": "Blossoming", "Путь психопомпа": "Psychopomp's Path", "Жатва душ": "Soul Harvest", "Смертельное очарование": "Deadly Charm", "Жертвенный обряд": "Ritual Sacrifice", "Колючий рот": "Thorny Maw", "Непоколебимый": "Unyielding", "Стойкость Отоми": "Otomi Fortitude", "Солнечный щит": "Sun Shield", "Скрытая диверсия": "Covert Sabotage", "Речная дева": "River Maiden", "Насыщенная удача": "Saturated Luck", "Искусство войны": "Art of War", "Персик бессмертия": "Peach of Immortality", "Эликсир духа": "Spirit Elixir", "Коварство куртизанки": "Courtesan's Cunning", "Неумолимая решимость": "Relentless Resolve", "Закалённый в боях": "Battle-Hardened", "Славный натиск": "Glorious Onslaught", "Стойкость": "Endurance", "Зловещее предзнаменование": "Sinister Omen", "Аура увядания": "Withering Aura", "Скрытая месть": "Hidden Vengeance", "Цикл сбора урожая": "Harvest Cycle", "Полуденный суд": "Midday Judgment", "Скрытое присутствие": "Hidden Presence", "Клятва богатыря": "Bogatyr's Oath", "Узы обновления": "Bonds of Renewal", "Решительный натиск": "Determined Onslaught", "Гармония роста": "Harmony of Growth", "Метка хищника": "Predator's Mark"};
 const IMP_RU={"Celestial Ward": "Небесная защита", "Charon Awaits": "Харон ждёт", "Cyclone Barrier": "Барьер циклона", "Endless Night": "Бесконечная ночь", "New Dawn": "Новый рассвет", "Nightmare Theft": "Кража кошмара", "Solar Barrier": "Солнечный барьер", "Sorceress Edict": "Указ волшебницы", "Storm Surge": "Прилив бури", "The Hunt Moves On": "Охота продолжается", "Unending Mischief": "Бесконечные проделки", "Unyielding Trickster": "Непоколебимый трикстер", "Vanir's Grace": "Милость ванов"};
 const HERO_RU={"Quetzalcoatl": "Кетцалькоатль", "Y Ddraig Goch": "И Драй Гох", "King Arthur": "Король Артур", "Viviane": "Вивиан", "Izanagi": "Идзанаги", "Anu": "Ану", "Hades": "Аид", "Fujin": "Фудзин", "Metztli": "Мецтли", "Grendel": "Грендель", "Izanami": "Идзанами", "Ra": "Ра", "Raijin": "Райдзин", "Svarog": "Сварог", "Hel": "Хель", "Yan Wang": "Янь Ван", "Athena": "Афина", "Isis": "Исида", "Apollo": "Аполлон", "Mulan": "Мулан", "Fenrir": "Фенрир", "Shamash": "Шамаш", "Morgan Le Fay": "Фея Моргана", "Lamashtu": "Ламашту", "Cizin": "Цизин", "Perun": "Перун", "Dracula": "Дракула", "Artemis": "Артемида", "Loki": "Локи", "Pazuzu": "Пазузу", "Sun Wukong": "Сунь Укун", "Heimdall": "Хеймдалль", "Freya": "Фрейя", "Ares": "Арес", "Anubis": "Анубис", "Hercules": "Геркулес", "Bastet": "Бастет", "Cleopatra": "Клеопатра", "Hound of Duat": "Гончая Дуата", "Imhotep": "Имхотеп", "Osiris": "Осирис", "Set": "Сет", "Ankhesenamon": "Анкхесенамон", "Babi": "Баби", "Nefertiti": "Нефертити", "Nitocris": "Нитокрис", "Ramses": "Рамзес", "Tutankhamun": "Тутанхамон", "Beowulf": "Беовульф", "Brynhild": "Брюнхильда", "Freki": "Фреки", "Geri": "Гери", "Ran": "Ран", "Torkell": "Торкелл", "Aslaug": "Аслауг", "Lagertha": "Лагерта", "Ragnar Lothbrok": "Рагнар Лодброк", "Seeress": "Провидица", "Sigurd": "Сигурд", "Skadi": "Скади", "Ulfhednar": "Ульфхеднар", "Vidar": "Видар", "Banshee": "Банши", "Bran": "Бран", "Gawain": "Гавейн", "Gogmagog": "Гогмагог", "Green Knight": "Зеленый рыцарь", "Mordred": "Мордред", "Percival": "Персиваль", "Cait Sith": "Кайт Сит", "Ceridwen": "Керидвен", "Dagonet": "Дагонет", "Isolde": "Изольда", "Mabon": "Мабон", "Tristan": "Тристан", "Aya": "Ая", "Gilgamesh": "Гильгамеш", "Ishtar": "Иштар", "Nanaya": "Наная", "Ninsun": "Нинсун", "Ninurta": "Нинурта", "Asag": "Асаг", "Enkidu": "Энкиду", "Nebuchadnezzar": "Навуходоносор", "Sargon": "Саргон", "Gozu": "Гозу", "Hattori Hanzo": "Хаттори Хандзо", "Himiko": "Химико", "Inari": "Инари", "Kenshin": "Кэнсин", "Mezu": "Мезу", "Musashi": "Мусаси", "Ryujin": "Рюдзин", "Akuma": "Акума", "Li Naomasa": "Ли Наомаса", "Oni": "Они", "Onryo": "Онрё", "Shinigami": "Синигами", "Tengu": "Тэнгу", "Tomoe Gozen": "Томоэ Годзэн", "Achilles": "Ахиллес", "Leonidas": "Леонид", "Odysseus": "Одиссей", "Pandora": "Пандора", "Persephone": "Персефона", "Polyphemus": "Полифем", "Cyclops": "Циклоп", "Eurydice": "Эвридика", "Hippolyta": "Ипполита", "Icarus": "Икар", "Minotaur": "Минотавр", "Muse": "Муза", "Orpheus": "Орфей", "Hunahpu": "Хунакпу", "Xbalanque": "Шбаланке", "Xipe Totec": "Шипе-Тотек", "Xochiquetzal": "Шочикецаль", "Xolotl": "Ксолотль", "Xquic": "Шкик", "Xtabay": "Кстабай", "Ixchel": "Икшель", "Lady Xoc": "Леди Ксок", "Shorn One": "Обритый", "Tzilacatzin": "Цилакацин", "Hou Yi": "Хоу И", "Jiutian": "Цзютянь", "Luoshen": "Луошэнь", "Nezha": "Нэчжа", "Sun Tzu": "Сунь Цзы", "Xi Wangmu": "Си Ванму", "Chang’e": "Чанъэ", "Diao Chan": "Дяо Чань", "Guan Yu": "Гуань Юй", "Lu Bu": "Лу Бу", "Ma Chao": "Ма Чао", "Shishi": "Шиши", "Devana": "Девана", "Koshchei": "Кощей", "Leshy": "Леший", "Mokosh": "Мокошь", "Poludnitsa": "Полудница", "Bauk": "Баук", "Dobrynya": "Добрыня", "Lada": "Лада", "Maria Morevna": "Мария Моревна", "Vesna": "Весна", "Volkodlak": "Волкодлак"};
@@ -695,12 +699,36 @@ function impEN(n){ return IMP_EN[n]||n; }
 function impRU(n){ return IMP_RU[n]||''; }
 function heroRU(h){ return HERO_RU[h]||h; }
 function impRar(h){ return HERO_RAR[h]||HERO_RAR_X[h]||''; }
+
+/* wpgs 29.11w15: иконки импринтов + маппинг имён героев */
+const IMP_HERO_EN={"Аматэрасу":"Amaterasu","Афродита":"Aphrodite","Белобог":"Belobog","Зевс":"Zeus","Имир":"Ymir","Камазоц":"Camazotz","Кинич Ахау":"Kinich Ahau","Король-Рыбак":"Fisher King","Мардук":"Marduk","Морриган":"Morrigan","Ода Нобунага":"Oda Nobunaga","Один":"Odin","Пангу":"Pangu","Сфинкс":"Sphinx","Тлалок":"Tlaloc","Тяньлун":"Tianlong","Хорус":"Horus","Чернобог":"Chernobog","Энки":"Enki"};
+Object.assign(HERO_RU,{"Amaterasu":"Аматэрасу","Aphrodite":"Афродита","Belobog":"Белобог","Zeus":"Зевс","Ymir":"Имир","Camazotz":"Камазоц","Kinich Ahau":"Кинич Ахау","Fisher King":"Король-Рыбак","Marduk":"Мардук","Morrigan":"Морриган","Oda Nobunaga":"Ода Нобунага","Odin":"Один","Pangu":"Пангу","Sphinx":"Сфинкс","Tlaloc":"Тлалок","Tianlong":"Тяньлун","Horus":"Хорус","Chernobog":"Чернобог","Enki":"Энки"});
+function impHero(h){ return IMP_HERO_EN[h]||h; }
+const IMP_ICON_EXACT={"Anu":"https://godforge.gg/api/media/file/ICON_Anu_Passive.webp?v=1778259831262"};
+function impIconCands(h){
+  var e=impHero(h); var c=[];
+  if(IMP_ICON_EXACT[e]) c.push(IMP_ICON_EXACT[e]);
+  var b=gfName(e);
+  if(b) c.push('https://godforge.gg/api/media/file/ICON_'+b+'_Passive.webp');
+  var u=String(e||'').replace(/[^A-Za-z0-9 ]/g,'').trim().replace(/ +/g,'_');
+  if(u && u!==b) c.push('https://godforge.gg/api/media/file/ICON_'+u+'_Passive.webp');
+  return c;
+}
+function impIconTag(h,cls){
+  var c=impIconCands(h); var f=c.shift(); if(!f) return '';
+  return '<img '+(cls?'class="'+cls+'" ':'')+'loading="lazy" referrerpolicy="no-referrer" alt="'+esc(impHero(h))+' imprint" src="'+f+'" data-cands="'+c.join('|')+'" onerror="impImgFail(this)">';
+}
+function impImgFail(el){
+  var c=(el.getAttribute('data-cands')||'').split('|').filter(Boolean);
+  if(c.length){ el.setAttribute('data-cands',c.slice(1).join('|')); el.src=c[0]; }
+  else { el.outerHTML='<div class="impph">&#10038;</div>'; }
+}
 function impRowsHtml(list){
   const fmt = v => String(v).replace('.',',');
   return list.map(r=>`<tr class="trow" onclick="impToggle(this)">
         <td>${tierBadge(r.tier)}</td>
         <td><b style="color:var(--gold2)">${fmt(r.score)}</b></td>
-        <td><b>${esc(impEN(r.imp.name))}</b>${r.sp?' <span class="pill">сп</span>':''}<div class="muted" style="margin-top:3px"><span class="pill" style="cursor:pointer" onclick="event.stopPropagation();openHero(${JSON.stringify(r.imp.hero).replace(/"/g,'&quot;')})">${esc(heroRU(r.imp.hero))}</span></div></td>
+        <td><span class="wpico">${impIconTag(r.imp.hero)}</span><b>${esc(impEN(r.imp.name))}</b>${r.sp?' <span class="pill">сп</span>':''}<div class="muted" style="margin-top:3px"><span class="pill" style="cursor:pointer" onclick="event.stopPropagation();openHero(${JSON.stringify(r.imp.hero).replace(/"/g,'&quot;')})">${esc(heroRU(r.imp.hero))}</span></div></td>
         <td>${impRar(r.imp.hero)?`<span class="pill">${esc(impRar(r.imp.hero))}</span>`:''}</td>
       </tr>
       <tr class="impdetail" style="display:none"><td colspan="4">
@@ -708,6 +736,57 @@ function impRowsHtml(list){
         <div>${esc(r.imp.effect)}</div>
         ${r.imp.note?`<div class="muted" style="margin-top:4px">${esc(r.imp.note)}</div>`:''}
       </td></tr>`).join('');
+}
+
+function impCardHtml(imp,i){
+  const rar = impRar(imp.hero);
+  const r = IMP_RATE[imp.hero];
+  return '<div class="hcard '+({'Легендарный':'leg','Эпический':'epic','Редкий':'rare'}[rar]||'leg')+'" onclick="openImp('+i+')">'
+    +(r&&r.tier?'<div class="tb">'+tierBadge(r.tier)+'</div>':'')
+    +'<div class="wimg" style="height:150px">'+impIconTag(imp.hero)+'</div>'
+    +'<h4>'+esc(impEN(imp.name))+'</h4>'
+    +'<div class="sub">'+esc(imp.name)+'</div>'
+    +'<div class="rows">'
+    +(rar?'<span class="r-'+esc(rar)+' tag">'+esc(rar)+'</span>':'')
+    +'<span class="mini">'+esc(heroRU(imp.hero))+'</span>'
+    +(r&&r.score?'<span class="mini">'+esc(String(r.score).replace('.',','))+'</span>':'')
+    +'</div></div>';
+}
+function renderImpCards(){
+  $('#imp-cards').innerHTML = `
+  <div class="panel">
+    <h3>Импринты (${D.data.imprints.length})</h3>
+    <div class="toolrow"><input id="icq" placeholder="Поиск: импринт или герой…" style="min-width:300px" oninput="impCardFilter()"></div>
+    <div class="grid" id="igrid">${D.data.imprints.map((imp,i)=>impCardHtml(imp,i)).join('')}</div>
+  </div>`;
+}
+function impCardFilter(){
+  const q = ($('#icq')&&$('#icq').value||'').toLowerCase();
+  document.querySelectorAll('#igrid .hcard').forEach(c=>{
+    c.style.display = c.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+function openImp(i){
+  const imp = D.data.imprints[i]; if(!imp) return;
+  const r = IMP_RATE[imp.hero];
+  const rar = impRar(imp.hero);
+  $('#hpage').innerHTML =
+    '<button class="close" onclick="closeHero()">✕</button>'
+    +'<div style="display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap">'
+    +'<div class="wimg" style="flex:0 0 200px;max-width:200px;min-height:200px">'+impIconTag(imp.hero)+'</div>'
+    +'<div style="flex:1;min-width:250px">'
+    +'<h2>'+esc(impEN(imp.name))+' <span class="muted" style="font-size:15px">· '+esc(imp.name)+'</span></h2>'
+    +'<p style="margin:4px 0 10px">'
+    +(rar?'<span class="r-'+esc(rar)+' tag">'+esc(rar)+'</span> ':'')
+    +'<span class="mini">'+esc(heroRU(imp.hero))+'</span>'
+    +(r&&r.tier?' <span class="mini">Тир '+esc(r.tier)+(r.score?' · '+esc(String(r.score).replace('.',','))+' баллов':'')+'</span>':'')
+    +'</p>'
+    +'<h3 style="font-size:15px;color:var(--gold2)">Эффект импринта</h3>'
+    +'<p>'+esc(imp.effect)+'</p>'
+    +(imp.note?'<p class="muted">'+esc(imp.note)+'</p>':'')
+    +'</div></div>';
+  $('#overlay').classList.add('on');
+  document.body.style.overflow='hidden';
 }
 function impToggle(tr){
   const det = tr.nextElementSibling;
@@ -852,7 +931,7 @@ function renderHeroGrid(){
 function openHero(name){
   const h = HERO[name]; if(!h) return;
   const t = TIER[name];
-  const imps = D.data.imprints.filter(i=>i.hero===name);
+  const imps = D.data.imprints.filter(i=>impHero(i.hero)===name);
   const aw = D.data.awakenings[name]||[];
   const sk = D.data.skills[name]||[];
   const stat = (k,l)=>`<div class="stcell"><div class="v">${esc(h[k])}</div><div class="k">${l}</div></div>`;
@@ -885,7 +964,7 @@ function openHero(name){
     <tbody>${sk.map(s=>`<tr><td><b>${esc(s.ability)}</b></td><td class="muted">${esc(s.type)}</td>
       <td>${esc(s.lvls[0])}</td><td>${esc(s.lvls[1])}</td><td>${esc(s.lvls[2])}</td><td>${esc(s.lvls[3])}</td><td>${esc(s.lvls[4])}</td><td>${esc(s.lvls[5])}</td></tr>`).join('')||'<tr><td colspan=8 class="muted">Нет данных</td></tr>'}</tbody></table></div>
     ${imps.length? `<h3 class="serif" style="color:var(--gold2);margin-top:14px">Импринты героя</h3>`+
-      imps.map(i=>`<div class="ablock"><b>${esc(i.name)}</b> — ${esc(i.effect)}${i.note?` <span class="muted">(${esc(i.note)})</span>`:''}</div>`).join('') : ''}
+      imps.map(i=>`<div class="ablock"><span class="wpico">${impIconTag(i.hero)}</span> <b>${esc(i.name)}</b> — ${esc(i.effect)}${i.note?` <span class="muted">(${esc(i.note)})</span>`:''}</div>`).join('') : ''}
     ${t? `<p class="muted" style="margin-top:14px;font-size:12.5px">Обзор из тир-листа клана${t.en?' («'+t.en+'»)':''}.</p>`:''}
   `;
   $('#overlay').classList.add('on');
@@ -1182,7 +1261,7 @@ function bossCard(b){
 /* ===== Тир-лист оружия (онлайн из Google Таблицы) ===== */
 let WPN_ONLINE=null, wSub=0;
 let gsWLastDiag={rows:0,matched:0,error:''};
-function wpDiagText(){ const d=gsWLastDiag||{}; const tot=(D.data&&D.data.weapons)?D.data.weapons.length:60; if(d.error) return 'Сборка 29.11w14. Google Таблица: '+d.error+' — показаны встроенные оценки'; if(WPN_ONLINE) return 'Сборка 29.11w14. Google Таблица (онлайн): сопоставлено '+(d.matched||Object.keys(WPN_ONLINE).length)+' из '+tot; return 'Сборка 29.11w14. встроенные оценки (таблица ещё не прочитана)'; }
+function wpDiagText(){ const d=gsWLastDiag||{}; const tot=(D.data&&D.data.weapons)?D.data.weapons.length:60; if(d.error) return 'Сборка 29.11w15. Google Таблица: '+d.error+' — показаны встроенные оценки'; if(WPN_ONLINE) return 'Сборка 29.11w15. Google Таблица (онлайн): сопоставлено '+(d.matched||Object.keys(WPN_ONLINE).length)+' из '+tot; return 'Сборка 29.11w15. встроенные оценки (таблица ещё не прочитана)'; }
 let WPF={q:(LS.get('wpQ','')||''),tier:(LS.get('wpTier','Все')||'Все'),rar:(LS.get('wpRare','Все')||'Все'),who:(LS.get('wpWho','Все')||'Все'),vs:(LS.get('wpVs','Все')||'Все'),sort:(LS.get('wpSort','best')||'best')};
 const WPN_TIERS=['S','A','B','C','D'];
 let WPN_RU2EN=null;
@@ -1593,5 +1672,5 @@ window.__wpRealCSV = window.gsParseCSV;
   setTimeout(fix, 400);
   setTimeout(fix, 1500);
 })();
-</script><div id="gfbuild" style="position:fixed;right:10px;bottom:8px;z-index:9999;font:11px/1.2 monospace;color:#fff;opacity:.28;pointer-events:none">29.11w14</div></body>
+</script><div id="gfbuild" style="position:fixed;right:10px;bottom:8px;z-index:9999;font:11px/1.2 monospace;color:#fff;opacity:.28;pointer-events:none">29.11w15</div></body>
 </html>
