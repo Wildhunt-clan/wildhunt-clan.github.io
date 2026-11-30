@@ -406,21 +406,22 @@ var HIMG_OVR = {'Hades':'hades','Apollo':'apollo','Athena':'athena','Hercules':'
 var SLUG_ALTS={'Artemis':['artemida','artemis'],'Freya':['freyya','freya'],'Cizin':['tsizin','cizin'],'Viviane':['vivian','viviane','vivienne'],'Izanagi':['idzanagi','izanagi'],'Izanami':['idzanami','izanami'],'Metztli':['metstli','metztli','metzli'],'Morgan Le Fay':['feya-morgana','morgan','morgan-le-fay','morgana'],'Yan Wang':['yan-van','yanwang','yan-wang'],'Anubis':['anubis'],'Isis':['isida','isis'],'Ra':['ra'],'King Arthur':['korol-artur','king-arthur'],'Grendel':['grendel'],'Loki':['loki'],'Fenrir':['fenrir'],'Heimdall':['heymdall','heimdall'],'Hel':['hel'],'Dracula':['drakula','dracula'],'Perun':['perun'],'Svarog':['svarog'],'Raijin':['raydzin','raijin'],'Fujin':['fudzin','fujin'],'Hades':['aid','hades'],'Apollo':['apollon','apollo'],'Ares':['ares'],'Athena':['afina','athena'],'Hercules':['gerkules','hercules'],'Quetzalcoatl':['kettsalkoatl','quetzalcoatl'],'Mulan':['mulan'],'Sun Wukong':['sun-ukun','sun-wukong'],'Anu':['anu'],'Lamashtu':['lamashtu'],'Pazuzu':['pazuzu'],'Shamash':['shamash'],'Bastet':['bastet'],'Hound of Duat':['gonchaya-duata','hound-of-duat'],'Imhotep':['imhotep'],'Cleopatra':['kleopatra','cleopatra'],'Osiris':['osiris'],'Set':['set'],'Banshee':['banshi','banshee'],'Bran':['bran'],'Gawain':['gaveyn','gawain'],'Gogmagog':['gogmagog'],'Green Knight':['zelenyy-rytsar','green-knight'],'Mordred':['mordred'],'Percival':['persival','percival'],'Beowulf':['beovulf','beowulf'],'Brynhild':['bryunhilda','brynhild'],'Geri':['geri'],'Ran':['ran'],'Torkell':['torkell'],'Freki':['freki'],'Devana':['devana'],'Koshchei':['koschey','koshchei'],'Leshy':['leshiy','leshy'],'Mokosh':['mokosh'],'Poludnitsa':['poludnitsa'],'Gozu':['gozu'],'Inari':['inari'],'Kenshin':['kensin','kenshin'],'Mezu':['mezu'],'Musashi':['musasi','musashi'],'Ryujin':['ryudzin','ryujin'],'Hattori Hanzo':['hattori-handzo','hattori-hanzo'],'Himiko':['himiko'],'Achilles':['ahilles','achilles'],'Leonidas':['leonid','leonidas'],'Odysseus':['odissey','odysseus'],'Pandora':['pandora'],'Persephone':['persefona','persephone'],'Polyphemus':['polifem','polyphemus'],'Xolotl':['ksolotl','xolotl'],'Xtabay':['kstabay','xtabay'],'Hunahpu':['hunakpu','hunahpu'],'Xbalanque':['shbalanke','xbalanque'],'Xipe Totec':['shipe-totek','xipe-totec'],'Xquic':['shkik','xquic'],'Xochiquetzal':['shochiketsal','xochiquetzal'],'Luoshen':['luoshen'],'Nezha':['nechzha','nezha'],'Xi Wangmu':['si-vanmu','xi-wangmu'],'Sun Tzu':['sun-tszy','sun-tzu'],'Hou Yi':['hou-i','hou-yi'],'Jiutian':['tszyutyan','jiutian'],'Aya':['aya'],'Gilgamesh':['gilgamesh'],'Ishtar':['ishtar'],'Nanaya':['nanaya'],'Ninsun':['ninsun'],'Ninurta':['ninurta'],'Ankhesenamon':['ankhesenamon'],'Babi':['babi'],'Nefertiti':['nefertiti'],'Nitocris':['nitokris','nitocris'],'Ramses':['ramzes','ramses'],'Tutankhamun':['tutanhamon','tutankhamun'],'Dagonet':['dagonet'],'Isolde':['izolda','isolde'],'Cait Sith':['kayt-sit','cait-sith'],'Ceridwen':['keridven','ceridwen'],'Mabon':['mabon'],'Tristan':['tristan'],'Aslaug':['aslaug'],'Vidar':['vidar'],'Lagertha':['lagerta','lagertha'],'Seeress':['providitsa','seeress'],'Ragnar Lothbrok':['ragnar-lodbrok','ragnar-lothbrok'],'Sigurd':['sigurd'],'Skadi':['skadi'],'Ulfhednar':['ulfhednar'],'Bauk':['bauk'],'Vesna':['vesna'],'Volkodlak':['volkodlak'],'Dobrynya':['dobrynya'],'Lada':['lada'],'Maria Morevna':['mariya-morevna','maria-morevna'],'Akuma':['akuma'],'Li Naomasa':['li-naomasa'],'Oni':['oni'],'Onryo':['onre','onryo'],'Shinigami':['sinigami','shinigami'],'Tomoe Gozen':['tomoe-godzen','tomoe-gozen'],'Tengu':['tengu'],'Icarus':['ikar','icarus'],'Hippolyta':['ippolita','hippolyta'],'Minotaur':['minotavr','minotaur'],'Muse':['muza','muse'],'Orpheus':['orfey','orpheus'],'Cyclops':['tsiklop','cyclops'],'Eurydice':['evridika','eurydice'],'Ixchel':['ikshel','ixchel'],'Lady Xoc':['ledi-ksok','lady-xoc'],'Shorn One':['obrityy','shorn-one'],'Tzilacatzin':['tsilakatsin','tzilacatzin'],'Guan Yu':['guan-yuy','guan-yu'],'Diao Chan':['dyao-chan','diao-chan'],'Lu Bu':['lu-bu'],'Ma Chao':['ma-chao'],'Chang’e':['chane','chang-e'],'Shishi':['shishi'],'Asag':['asag'],'Nebuchadnezzar':['navuhodonosor','nebuchadnezzar'],'Sargon':['sargon'],'Enkidu':['enkidu']};
 function hslugs(n){var alts=SLUG_ALTS[n]||[];return alts.concat([HIMG_OVR[n]||pslug(n)]).filter(Boolean)}
 function hslug(n){return HIMG_OVR[n]||pslug(n)}
+var GFOFF={'Ankhesenamon':'Ankhesenamun','Torkell':'Thorkell','Hound of Duat':'HoundOfDuat','Xi Wangmu':'Xiwangmu'};
+function gfcands(n){
+  var o=GFOFF[n]||n;
+  var o1=o.replace(/[ '\u2019]/g,''), o2=o.replace(/[ '\u2019]/g,'_');
+  return ['https://godforge.gg/api/media/file/Portrait_'+o1+'_Card.webp','https://godforge.gg/api/media/file/Portrait_'+o2+'_Card.webp'];
+}
 function portraitHTML(h){
   var s=hslug(h.name);
   if(!s) return portraitSVG(h);
   var exts=['png','jpg','jpeg','webp'];
-  var cands=[];
-  var gf=(h.name||'').replace(/[^A-Za-z0-9 ]/g,'');
-  if(gf){
-    cands.push('https://godforge.gg/api/media/file/Portrait_'+gf.replace(/ /g,'')+'_Card.webp');
-    cands.push('https://godforge.gg/api/media/file/Portrait_'+gf.replace(/ /g,'_')+'_Card.webp');
-  }
+  var cands=gfcands(h.name);
   hslugs(h.name).forEach(function(sp){exts.forEach(function(e){cands.push('images/'+sp+'.'+e)})});
   var first=cands.shift()||'';
   var alt=(h.name||'').replace(/"/g,'&quot;');
   return '<div class="pstack">'+portraitSVG(h)
-    +'<img class="pphoto" loading="lazy" alt="'+alt+'" src="'+first+'" referrerpolicy="no-referrer" data-cands="'+cands.join('|')+'" onerror="imgFallback(this)">'
+    +'<img class="pphoto" loading="lazy" alt="'+alt+'" referrerpolicy="no-referrer" src="'+first+'" data-cands="'+cands.join('|')+'" onerror="imgFallback(this)">'
     +'</div>';
 }
 function imgFallback(el){
