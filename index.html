@@ -291,7 +291,6 @@ tr:hover td{background:#ffffff06}
     <div id="sub-effects" class="subpane" style="display:none"></div>
   </section>
   <section class="tab" id="tab-События"></section>
-  <section class="tab" id="tab-Кампания"></section>
 </main>
 <div class="overlay" id="overlay"><div class="hpage" id="hpage"></div></div>
 <div class="toast" id="toast"></div>
@@ -345,7 +344,7 @@ function heroChip(name){
 }
 
 /* ---------- вкладки ---------- */
-const NAV = ['Главная','Состав','Герои','Боссы','Клан БОСС','Снаряжение','События','Кампания'];
+const NAV = ['Главная','Состав','Герои','Боссы','Клан БОСС','Снаряжение','События'];
 let curTab = 'Главная';
 function showTab(name){
   curTab = name;
@@ -359,67 +358,12 @@ function showTab(name){
   if(name==='Клан БОСС') renderClanBoss();
   if(name==='Снаряжение') buildGear();
   if(name==='Главная') renderHome();
-  if(name==='Кампания') renderCampaign();
   location.hash = encodeURIComponent(name);
 }
 function initNav(){
   $('#nav').innerHTML = NAV.map(n=>`<button data-t="${n}" onclick="showTab('${n}')">${n}</button>`).join('');
   const h = decodeURIComponent((location.hash||'').slice(1));
   showTab(NAV.includes(h)? h : 'Главная');
-}
-
-
-/* ---------- кампания ---------- */
-const CAMP = {
- diff:[
-  ['Story','S','5 580','723,6K','690,7K','13,5K','39','180','—','1,9K'],
-  ['Adventure','A','9 180','2M','1,7M','13,5K','135','—','180','1,6K'],
-  ['Heroic','H','12 780','3,2M','2,6M','13,5K','180','—','—','2,7K']
- ],
- realms:[
-  ['Avalon',1,'16,2K','13,1K','152,6K','171,8K'],
-  ['Asgard',2,'29,5K','24,5K','191,3K','218,1K'],
-  ['Vyraj',3,'52,4K','44,9K','187,6K','215,1K'],
-  ['Olympus',4,'74,1K','72,9K','189,2K','218,4K'],
-  ['Aaru',5,'93,1K','100,8K','190,2K','220,8K'],
-  ['Izumo',6,'103,3K','113K','191,2K','223,4K'],
-  ['Omeyocan',7,'104,8K','114,9K','192,2K','225,9K'],
-  ['Tian',8,'107,4K','118,2K','193,2K','228,5K'],
-  ['Ekur',9,'109,9K','121,2K','194,3K','236,8K']
- ]
-};
-function renderCampaign(){
-  const el = $('#tab-Кампания');
-  const rs = CAMP.realms.map(r=>'<tr><td><b>'+r[0]+'</b></td><td class="muted">Глава '+r[1]+'</td><td>'+r[2]+' / '+r[3]+'</td><td>'+r[4]+' / '+r[5]+'</td><td>285,3K / 355K</td></tr>').join('');
-  el.innerHTML = `
-  <div class="hero-banner"><h1>Кампания</h1><p>Полный путь кампании Godforge: 9 миров, 270 стадий и 810 целей на звёзды в каждой сложности. Данные — Godforge DB (godforgedb).</p></div>
-  <div class="statrow">
-    <div class="statcard"><div class="n">9</div><div class="l">миров</div></div>
-    <div class="statcard"><div class="n">270</div><div class="l">стадий (90 на сложность)</div></div>
-    <div class="statcard"><div class="n">810</div><div class="l">целей на звёзды</div></div>
-  </div>
-  <div class="panel"><h3>Итоги по сложностям (все 90 стадий)</h3>
-    <div style="overflow-x:auto"><table><thead><tr><th>Сложность</th><th>Опыт аккаунта</th><th>Опыт героев</th><th>Золото</th><th>Бета-токены</th><th>Eternal камень</th><th>Mortal камень</th><th>Ancestral камень</th><th>Самоцветы</th></tr></thead><tbody>
-    ${CAMP.diff.map(d=>'<tr>'+d.map((c,i)=>(i===0?'<td><b>'+esc(c)+'</b></td>':'<td>'+esc(c)+'</td>')).join('')+'</tr>').join('')}
-    </tbody></table></div>
-    <p class="muted">Mortal Aetherstone падает только в Story, Ancestral — только в Adventure, Eternal — во всех трёх.</p>
-  </div>
-  <div class="panel"><h3>Атлас миров (золото / опыт героев за главу)</h3>
-    <div style="overflow-x:auto"><table><thead><tr><th>Мир</th><th>Глава</th><th>Story</th><th>Adventure</th><th>Heroic</th></tr></thead><tbody>${rs}</tbody></table></div>
-    <p class="muted">В Heroic золото и опыт героев одинаковы во всех мирах: 285,3K / 355K.</p>
-  </div>
-  <div class="panel"><h3>Награды за звёзды (итого за все 810 целей)</h3>
-    <div class="statrow">
-      <div class="statcard"><div class="n">40 500</div><div class="l">бета-токенов</div></div>
-      <div class="statcard"><div class="n">6 210</div><div class="l">самоцветов</div></div>
-      <div class="statcard"><div class="n">354</div><div class="l">Eternal Aetherstone</div></div>
-      <div class="statcard"><div class="n">180</div><div class="l">Ancestral Aetherstone</div></div>
-      <div class="statcard"><div class="n">180</div><div class="l">Mortal Aetherstone</div></div>
-    </div>
-  </div>
-  <div class="panel"><h3>Морриган — за прогресс кампании</h3>
-    <p>Морриган не выпадает из стадий и звёздных наград — она выдаётся за <b>задание прогресса главы VIII (Tian)</b>, 1 штука.</p>
-  </div>`;
 }
 
 /* ---------- брендинг ---------- */
@@ -1208,7 +1152,7 @@ function impFilterList(){
   else list.sort((a,b)=> (parseInt(a.imp.num,10)||0)-(parseInt(b.imp.num,10)||0));
   return list;
 }
-/* wpgs 30.11w49: словари импринтов (EN/RU) и редкости */
+/* wpgs 30.11w48: словари импринтов (EN/RU) и редкости */
 const IMP_EN={"Эпоха возрождения": "Age of Rebirth", "Древняя сила": "Ancient Might", "Благословение Грааля": "Grail's Blessing", "Благословение озера": "Lake's Blessing", "Дыхание жизни": "Breath of Life", "Разъяренный монстр": "Enraged Monster", "Вечный тлен": "Eternal Decay", "Вечный обманщик": "Eternal Trickster", "Око Ра": "Eye of Ra", "Око бури": "Eye of the Storm", "Соколиный рывок": "Falcon Charge", "Защита от огненной стихии": "Ward of Fire", "Ледяная кровь": "Icy Blood", "Предвидение": "Prescience", "Дар изобретательности": "Gift of Ingenuity", "Приземленный рывок": "Grounded Dash", "Оковы Хельхейма": "Helheim's Chains", "Внушительное присутствие": "Imposing Presence", "Суд Диюя": "Judgment of Diyu", "Хранитель Грааля": "Grail Keeper", "Царь богов": "King of Gods", "Отпечаток Белобога": "Mark of Belobog", "Взгляд Медузы": "Medusa's Gaze", "Объятия матери": "Mother's Embrace", "Мотивация": "Motivation", "Первозданное возвращение": "Primordial Return", "Пророческая мудрость": "Prophetic Wisdom", "Бушующий огонь внутри": "Burning Fire Within", "Запах крови": "Scent of Blood", "Небесный страж": "Celestial Guardian", "Солнечный указ": "Solar Edict", "Извержение души": "Soul Eruption", "Статический поток": "Static Flow", "Зловоние Шибальбы": "Xibalba's Stench", "Симфония ночи": "Symphony of the Night", "Нечестивые ветры": "Unholy Winds", "Объединить королевства": "Unite the Kingdoms", "Бдительность Авангарда": "Vanguard Vigilance", "Вуаль преломления": "Refracting Veil", "Неистовый воин": "Furious Warrior", "Взвешивание": "Weighing", "От нуля до героя": "Zero to Hero", "Очищение пламенем": "Purifying Flames", "Благословение Нила": "Nile's Blessing", "Пиршественное безумие": "Feeding Frenzy", "Жажда крови": "Bloodlust", "Великий архитектор": "Great Architect", "Баланс Маата": "Balance of Maat", "Вечная злоба": "Eternal Malice", "Хвала солнцу": "Praise the Sun", "Территориальный гнев": "Territorial Wrath", "Слуга Атена": "Aten's Servant", "Невольный узурпатор": "Reluctant Usurper", "Генерал Нила": "General of the Nile", "Проклятие фараона": "Pharaoh's Curse", "Убийца гигантов": "Giant Slayer", "Эгида валькирии": "Valkyrie's Aegis", "Возмездие стаи": "Pack Vengeance", "Тактика стаи": "Pack Tactics", "Холодные глубины": "Cold Depths", "Скандинавское предвидение": "Nordic Foresight", "Дева Мидгарда": "Maiden of Midgard", "Повелитель Мидгарда": "Lord of Midgard", "Ясновидение": "Clairvoyance", "Кожа драконьего рога": "Drake Hide", "Зимнее мастерство": "Winter Mastery", "Отряд": "Warband", "Клятва молчания": "Oath of Silence", "Мучительная гниль": "Agonizing Rot", "Благородный мученик": "Noble Martyr", "Отважная преданность": "Valiant Devotion", "Колоссальная стойкость": "Colossal Stamina", "Обмен ударами": "Exchange of Blows", "Руины Камелота": "Ruins of Camelot", "Сопротивление искушению": "Resisting Temptation", "Теневое мастерство": "Shadow Mastery", "Призыв правосудия": "Summoning Justice", "Отвага глупца": "Fool's Courage", "Эхо сердца": "Echo of the Heart", "Рыцарь охоты": "Knight of the Hunt", "Решимость влюблённых": "Lovers' Resolve", "Путеводный свет": "Guiding Light", "Противостояние судьбе": "Defying Fate", "Послушники плоти": "Acolytes of Flesh", "Конец экстаза": "End of Ecstasy", "Материнская аура": "Maternal Aura", "Предвидение Шарура": "Sharur's Foresight", "Окаменевшая магма": "Petrified Magma", "Дикарь": "Savage", "Ученый Хаммурапи": "Scholar of Hammurabi", "Непреложное повеление": "Unwavering Command", "Приветственная вечеринка": "Welcome Party", "Смертельная тень": "Deadly Shadow", "Шаманская кража": "Shaman's Theft", "Дар Кицунэ": "Kitsune's Gift", "Клятва мести": "Oath of Vengeance", "Страж врат": "Gatekeeper", "Честное сердце, прямой путь": "Honest Heart, Straight Path", "Прилив и отлив": "Ebb and Flow", "Глоток беды": "Gulp of Doom", "Багровый берсерк": "Crimson Berserk", "Метка зла": "Mark of Evil", "Навязчивый ужас": "Obsessive Dread", "Призыв из загробного мира": "Call from Beyond", "Восходящий поток": "Updraft", "Непоколебимая Онна-Муся": "Unshakable Onna-Musha", "Доблесть ахейцев": "Achaean Valor", "Спартанская решимость": "Spartan Resolve", "Обман путешественника": "Traveler's Trick", "Хаотическая диффузия": "Chaotic Diffusion", "Сдвиг реальности": "Reality Shift", "Пленённые жертвы": "Captured Prey", "Пир силы": "Feast of Strength", "Песнь возмездия": "Song of Vengeance", "Сила в единстве": "Strength in Unity", "Восковые крылья": "Wax Wings", "Красная дымка": "Red Haze", "Поэтический резонанс": "Poetic Resonance", "Серенада": "Serenade", "Двойная мотивация": "Double Motivation", "Дуэлянт-близнец": "Twin Duelist", "Пир с содранной кожей": "Flayed Feast", "Цветение": "Blossoming", "Путь психопомпа": "Psychopomp's Path", "Жатва душ": "Soul Harvest", "Смертельное очарование": "Deadly Charm", "Жертвенный обряд": "Ritual Sacrifice", "Колючий рот": "Thorny Maw", "Непоколебимый": "Unyielding", "Стойкость Отоми": "Otomi Fortitude", "Солнечный щит": "Sun Shield", "Скрытая диверсия": "Covert Sabotage", "Речная дева": "River Maiden", "Насыщенная удача": "Saturated Luck", "Искусство войны": "Art of War", "Персик бессмертия": "Peach of Immortality", "Эликсир духа": "Spirit Elixir", "Коварство куртизанки": "Courtesan's Cunning", "Неумолимая решимость": "Relentless Resolve", "Закалённый в боях": "Battle-Hardened", "Славный натиск": "Glorious Onslaught", "Стойкость": "Endurance", "Зловещее предзнаменование": "Sinister Omen", "Аура увядания": "Withering Aura", "Скрытая месть": "Hidden Vengeance", "Цикл сбора урожая": "Harvest Cycle", "Полуденный суд": "Midday Judgment", "Скрытое присутствие": "Hidden Presence", "Клятва богатыря": "Bogatyr's Oath", "Узы обновления": "Bonds of Renewal", "Решительный натиск": "Determined Onslaught", "Гармония роста": "Harmony of Growth", "Метка хищника": "Predator's Mark"};
 const IMP_RU={"Feeding Frenzy": "Пиршественное безумие", "Celestial Ward": "Небесная защита", "Charon Awaits": "Харон ждёт", "Cyclone Barrier": "Барьер циклона", "Endless Night": "Бесконечная ночь", "New Dawn": "Новый рассвет", "Nightmare Theft": "Кража кошмара", "Solar Barrier": "Солнечный барьер", "Sorceress Edict": "Указ волшебницы", "Storm Surge": "Прилив бури", "The Hunt Moves On": "Охота продолжается", "Unending Mischief": "Бесконечные проделки", "Unyielding Trickster": "Непоколебимый трикстер", "Vanir's Grace": "Милость ванов"};
 const HERO_RU={"Quetzalcoatl": "Кетцалькоатль", "Y Ddraig Goch": "И Драй Гох", "King Arthur": "Король Артур", "Viviane": "Вивиан", "Izanagi": "Идзанаги", "Anu": "Ану", "Hades": "Аид", "Fujin": "Фудзин", "Metztli": "Мецтли", "Grendel": "Грендель", "Izanami": "Идзанами", "Ra": "Ра", "Raijin": "Райдзин", "Svarog": "Сварог", "Hel": "Хель", "Yan Wang": "Янь Ван", "Athena": "Афина", "Isis": "Исида", "Apollo": "Аполлон", "Mulan": "Мулан", "Fenrir": "Фенрир", "Shamash": "Шамаш", "Morgan Le Fay": "Фея Моргана", "Lamashtu": "Ламашту", "Cizin": "Цизин", "Perun": "Перун", "Dracula": "Дракула", "Artemis": "Артемида", "Loki": "Локи", "Pazuzu": "Пазузу", "Sun Wukong": "Сунь Укун", "Heimdall": "Хеймдалль", "Freya": "Фрейя", "Ares": "Арес", "Anubis": "Анубис", "Hercules": "Геркулес", "Bastet": "Бастет", "Cleopatra": "Клеопатра", "Hound of Duat": "Гончая Дуата", "Imhotep": "Имхотеп", "Osiris": "Осирис", "Set": "Сет", "Ankhesenamon": "Анкхесенамон", "Babi": "Баби", "Nefertiti": "Нефертити", "Nitocris": "Нитокрис", "Ramses": "Рамзес", "Tutankhamun": "Тутанхамон", "Beowulf": "Беовульф", "Brynhild": "Брюнхильда", "Freki": "Фреки", "Geri": "Гери", "Ran": "Ран", "Torkell": "Торкелл", "Aslaug": "Аслауг", "Lagertha": "Лагерта", "Ragnar Lothbrok": "Рагнар Лодброк", "Seeress": "Провидица", "Sigurd": "Сигурд", "Skadi": "Скади", "Ulfhednar": "Ульфхеднар", "Vidar": "Видар", "Banshee": "Банши", "Bran": "Бран", "Gawain": "Гавейн", "Gogmagog": "Гогмагог", "Green Knight": "Зеленый рыцарь", "Mordred": "Мордред", "Percival": "Персиваль", "Cait Sith": "Кайт Сит", "Ceridwen": "Керидвен", "Dagonet": "Дагонет", "Isolde": "Изольда", "Mabon": "Мабон", "Tristan": "Тристан", "Aya": "Ая", "Gilgamesh": "Гильгамеш", "Ishtar": "Иштар", "Nanaya": "Наная", "Ninsun": "Нинсун", "Ninurta": "Нинурта", "Asag": "Асаг", "Enkidu": "Энкиду", "Nebuchadnezzar": "Навуходоносор", "Sargon": "Саргон", "Gozu": "Гозу", "Hattori Hanzo": "Хаттори Хандзо", "Himiko": "Химико", "Inari": "Инари", "Kenshin": "Кэнсин", "Mezu": "Мезу", "Musashi": "Мусаси", "Ryujin": "Рюдзин", "Akuma": "Акума", "Li Naomasa": "Ли Наомаса", "Oni": "Они", "Onryo": "Онрё", "Shinigami": "Синигами", "Tengu": "Тэнгу", "Tomoe Gozen": "Томоэ Годзэн", "Achilles": "Ахиллес", "Leonidas": "Леонид", "Odysseus": "Одиссей", "Pandora": "Пандора", "Persephone": "Персефона", "Polyphemus": "Полифем", "Cyclops": "Циклоп", "Eurydice": "Эвридика", "Hippolyta": "Ипполита", "Icarus": "Икар", "Minotaur": "Минотавр", "Muse": "Муза", "Orpheus": "Орфей", "Hunahpu": "Хунакпу", "Xbalanque": "Шбаланке", "Xipe Totec": "Шипе-Тотек", "Xochiquetzal": "Шочикецаль", "Xolotl": "Ксолотль", "Xquic": "Шкик", "Xtabay": "Кстабай", "Ixchel": "Икшель", "Lady Xoc": "Леди Ксок", "Shorn One": "Обритый", "Tzilacatzin": "Цилакацин", "Hou Yi": "Хоу И", "Jiutian": "Цзютянь", "Luoshen": "Луошэнь", "Nezha": "Нэчжа", "Sun Tzu": "Сунь Цзы", "Xi Wangmu": "Си Ванму", "Chang’e": "Чанъэ", "Diao Chan": "Дяо Чань", "Guan Yu": "Гуань Юй", "Lu Bu": "Лу Бу", "Ma Chao": "Ма Чао", "Shishi": "Шиши", "Devana": "Девана", "Koshchei": "Кощей", "Leshy": "Леший", "Mokosh": "Мокошь", "Poludnitsa": "Полудница", "Bauk": "Баук", "Dobrynya": "Добрыня", "Lada": "Лада", "Maria Morevna": "Мария Моревна", "Vesna": "Весна", "Volkodlak": "Волкодлак"};
@@ -1715,7 +1659,7 @@ function bossCard(b){
 /* ===== Тир-лист оружия (онлайн из Google Таблицы) ===== */
 let WPN_ONLINE=null, wSub=0;
 let gsWLastDiag={rows:0,matched:0,error:''};
-function wpDiagText(){ const d=gsWLastDiag||{}; const tot=(D.data&&D.data.weapons)?D.data.weapons.length:60; if(d.error) return 'Сборка 30.11w49. Google Таблица: '+d.error+' — показаны встроенные оценки'; if(WPN_ONLINE) return 'Сборка 30.11w49. Google Таблица (онлайн): сопоставлено '+(d.matched||Object.keys(WPN_ONLINE).length)+' из '+tot; return 'Сборка 30.11w49. встроенные оценки (таблица ещё не прочитана)'; }
+function wpDiagText(){ const d=gsWLastDiag||{}; const tot=(D.data&&D.data.weapons)?D.data.weapons.length:60; if(d.error) return 'Сборка 30.11w48. Google Таблица: '+d.error+' — показаны встроенные оценки'; if(WPN_ONLINE) return 'Сборка 30.11w48. Google Таблица (онлайн): сопоставлено '+(d.matched||Object.keys(WPN_ONLINE).length)+' из '+tot; return 'Сборка 30.11w48. встроенные оценки (таблица ещё не прочитана)'; }
 let WPF={q:(LS.get('wpQ','')||''),tier:(LS.get('wpTier','Все')||'Все'),rar:(LS.get('wpRare','Все')||'Все'),who:(LS.get('wpWho','Все')||'Все'),vs:(LS.get('wpVs','Все')||'Все'),sort:(LS.get('wpSort','best')||'best')};
 const WPN_TIERS=['S','A','B','C','D'];
 let WPN_RU2EN=null;
@@ -2126,7 +2070,7 @@ window.__wpRealCSV = window.gsParseCSV;
   setTimeout(fix, 400);
   setTimeout(fix, 1500);
 })();
-</script><div id="gfbuild" style="position:fixed;right:10px;bottom:8px;z-index:9999;font:11px/1.2 monospace;color:#fff;opacity:.28;pointer-events:none">30.11w49</div><style>
+</script><div id="gfbuild" style="position:fixed;right:10px;bottom:8px;z-index:9999;font:11px/1.2 monospace;color:#fff;opacity:.28;pointer-events:none">30.11w48</div><style>
 .grid{grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr))}
 .grid>*{min-width:0;max-width:100%}
 .hcard{min-width:0;overflow:hidden}
