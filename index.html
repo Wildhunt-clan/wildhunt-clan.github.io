@@ -787,13 +787,68 @@ function ebPat(str, lead){
 }
 
 /* ---------- w34: словарь CDN-имён иконок эффектов ---------- */
+var RP_ICON={"Барьер":["https://www.ravenpyros.com/application/files/3017/5280/4993/Barrier.png"],
+"Бессмертие":["https://www.ravenpyros.com/application/files/9017/5280/4995/Immortal.png"],
+"Блок воскрешения":["https://www.ravenpyros.com/application/files/9017/5280/4993/BlockRevive.png"],
+"Блок дебаффов":["https://www.ravenpyros.com/application/files/7217/6962/9767/ICON_BlockDebuffs.png"],
+"Восстановление":["https://www.ravenpyros.com/application/files/4317/6962/9887/ICON_Mend.png"],
+"Временная эгида":["https://www.ravenpyros.com/application/files/3017/6963/4453/ICON_TemporalAegis.png"],
+"Замешательство":["https://www.ravenpyros.com/application/files/5717/5280/4994/Confuse.png"],
+"Заморозка":["https://www.ravenpyros.com/application/files/5117/5280/4995/Freeze.png"],
+"Заточка":["https://www.ravenpyros.com/application/files/9817/5280/4998/SharpenI.png", "https://www.ravenpyros.com/application/files/9917/5280/4998/SharpenII.png", "https://www.ravenpyros.com/application/files/5717/5280/4998/SharpenIII.png"],
+"Изгнание":["https://www.ravenpyros.com/application/files/8517/5280/4993/Banish.png"],
+"Иссушение":["https://www.ravenpyros.com/application/files/1317/5280/4995/DrainI.png", "https://www.ravenpyros.com/application/files/1217/5280/4995/DrainII.png", "https://www.ravenpyros.com/application/files/3217/5280/4995/DrainIII.png"],
+"Исчезновение":["https://www.ravenpyros.com/application/files/7617/5280/4999/Vanish.png"],
+"Кислота":["https://www.ravenpyros.com/application/files/6017/5280/4992/Acid.png"],
+"Кровотечение":["https://www.ravenpyros.com/application/files/3517/5280/4993/Bleed.png"],
+"Меткость":["https://www.ravenpyros.com/application/files/7717/6962/9979/ICON_Precision.png"],
+"Мрачные вести":["https://www.ravenpyros.com/application/files/7717/6963/5463/ICON_DarkTidings.png"],
+"Оберег":["https://www.ravenpyros.com/application/files/4117/5280/4999/Ward.png"],
+"Обжорство":["https://www.ravenpyros.com/application/files/4317/7613/5651/Gluttony.png"],
+"Оглушение":["https://www.ravenpyros.com/application/files/8517/5280/4999/Stun.png"],
+"Окаменение":["https://www.ravenpyros.com/application/files/5917/5280/4996/Petrify.png"],
+"Ответный удар":["https://www.ravenpyros.com/application/files/1917/5280/4998/Retaliate.png"],
+"Отдача":["https://www.ravenpyros.com/application/files/7317/6962/9670/ICON_Backfire.png"],
+"Отчаяние":["https://www.ravenpyros.com/application/files/6517/5280/4994/Despair.png"],
+"Очарование":["https://www.ravenpyros.com/application/files/5717/5280/4993/Charm.png"],
+"Перехват":["https://www.ravenpyros.com/application/files/5017/5280/4996/Intercept.png"],
+"Пламя":["https://www.ravenpyros.com/application/files/5417/5280/4993/BlazeI.png", "https://www.ravenpyros.com/application/files/8717/5280/4993/BlazeII.png", "https://www.ravenpyros.com/application/files/3617/5280/4993/BlazeIII.png"],
+"Повышение АТК":["https://www.ravenpyros.com/application/files/5817/5280/4992/AtkUpI.png", "https://www.ravenpyros.com/application/files/8917/5280/4992/AtkUpII.png", "https://www.ravenpyros.com/application/files/3017/5280/4993/AtkUpIII.png"],
+"Повышение ВЕР":["https://www.ravenpyros.com/application/files/9117/5280/4995/InitUpI.png", "https://www.ravenpyros.com/application/files/7717/5280/4996/InitUpII.png", "https://www.ravenpyros.com/application/files/8317/5280/4996/InitUpIII.png"],
+"Повышение ЗАЩ":["https://www.ravenpyros.com/application/files/8517/5280/4994/DefUpI.png", "https://www.ravenpyros.com/application/files/2417/5280/4994/DefUpII.png", "https://www.ravenpyros.com/application/files/9917/5280/4994/DefUpIII.png"],
+"Повышение СКР":["https://www.ravenpyros.com/application/files/1617/5280/4998/SpdUpI.png", "https://www.ravenpyros.com/application/files/3317/5280/4998/SpdUpII.png", "https://www.ravenpyros.com/application/files/3517/5280/4998/SpdUpIII.png"],
+"Повышение СОПР":["https://www.ravenpyros.com/application/files/8517/5280/4997/ResUpI.png", "https://www.ravenpyros.com/application/files/5317/5280/4997/ResUpII.png", "https://www.ravenpyros.com/application/files/8617/5280/4997/ResUpIII.png"],
+"Повышение ТОЧ":["https://www.ravenpyros.com/application/files/2117/5280/4991/AccUpI.png", "https://www.ravenpyros.com/application/files/8917/5280/4992/AccUpII.png", "https://www.ravenpyros.com/application/files/3017/5280/4992/AccUpIII.png"],
+"Покровительство":["https://www.ravenpyros.com/application/files/6017/5280/4996/ProtectI.png", "https://www.ravenpyros.com/application/files/7417/5280/4996/ProtectII.png", "https://www.ravenpyros.com/application/files/5317/5280/4997/ProtectIII.png"],
+"Понижение АТК":["https://www.ravenpyros.com/application/files/6117/6963/6295/ICON_AtkDown1.png", "https://www.ravenpyros.com/application/files/4417/6963/6294/ICON_AtkDown2.png", "https://www.ravenpyros.com/application/files/2517/6963/6295/ICON_AtkDown3.png"],
+"Понижение ВЕР":["https://www.ravenpyros.com/application/files/7117/5280/4995/InitDownI.png", "https://www.ravenpyros.com/application/files/4117/5280/4995/InitDownII.png", "https://www.ravenpyros.com/application/files/1217/5280/4995/InitDownIII.png"],
+"Понижение ЗАЩ":["https://www.ravenpyros.com/application/files/8917/5280/4994/DefDownI.png", "https://www.ravenpyros.com/application/files/8917/5280/4994/DefDownII.png", "https://www.ravenpyros.com/application/files/6317/5280/4994/DefDownIII.png"],
+"Понижение СКР":["https://www.ravenpyros.com/application/files/8317/5280/4998/SpdDownI.png", "https://www.ravenpyros.com/application/files/9717/5280/4998/SpdDownII.png", "https://www.ravenpyros.com/application/files/8117/5280/4998/SpdDownIII.png"],
+"Понижение СОПР":["https://www.ravenpyros.com/application/files/6117/5280/4997/ResDownI.png", "https://www.ravenpyros.com/application/files/3817/5280/4997/ResDownII.png", "https://www.ravenpyros.com/application/files/9617/5280/4997/ResDownIII.png"],
+"Понижение ТОЧ":["https://www.ravenpyros.com/application/files/8417/5280/4991/AccDownI.png", "https://www.ravenpyros.com/application/files/1817/5280/4991/AccDownII.png", "https://www.ravenpyros.com/application/files/6117/5280/4992/AccDownIII.png"],
+"Порча":["https://www.ravenpyros.com/application/files/2017/5280/4994/Corrupt.png"],
+"Притупление":["https://www.ravenpyros.com/application/files/5317/5280/4993/BluntI.png", "https://www.ravenpyros.com/application/files/5917/5280/4993/BluntII.png", "https://www.ravenpyros.com/application/files/6617/5280/4993/BluntIII.png"],
+"Провокация":["https://www.ravenpyros.com/application/files/5317/5280/4999/Taunt.png"],
+"Проклятие":["https://www.ravenpyros.com/application/files/5517/5280/4994/CurseI.png", "https://www.ravenpyros.com/application/files/1317/5280/4994/CurseII.png", "https://www.ravenpyros.com/application/files/4917/5280/4994/CurseIII.png"],
+"Рикошет":["https://www.ravenpyros.com/application/files/4017/6963/1174/ICON_Ricochet.png"],
+"Сглаз":["https://www.ravenpyros.com/application/files/7217/5280/4995/HexI.png", "https://www.ravenpyros.com/application/files/4717/5280/4995/HexII.png", "https://www.ravenpyros.com/application/files/1217/5280/4995/HexIII.png"],
+"Сияние":["https://www.ravenpyros.com/application/files/6417/5280/4997/RadianceI.png", "https://www.ravenpyros.com/application/files/6317/5280/4997/RadianceII.png", "https://www.ravenpyros.com/application/files/3017/5280/4997/RadianceIII.png"],
+"Сон":["https://www.ravenpyros.com/application/files/1317/5280/4998/Sleep.png"],
+"Стойкость":["https://www.ravenpyros.com/application/files/9117/5280/4999/Stalwart.png"],
+"Тайная эгида":["https://www.ravenpyros.com/application/files/9117/6962/9381/ICON_ArcaneAegis.png"],
+"Тень":["https://www.ravenpyros.com/application/files/8117/6963/1663/ICON_Shade.png"],
+"Ужас":["https://www.ravenpyros.com/application/files/7117/5280/4999/Terrify.png"],
+"Уязвимость":["https://www.ravenpyros.com/application/files/6117/5280/4999/VulnerableI.png", "https://www.ravenpyros.com/application/files/6717/5280/4999/VulnerableII.png", "https://www.ravenpyros.com/application/files/4317/5280/4999/VulnerableIII.png"],
+"Феникс":["https://www.ravenpyros.com/application/files/1317/5280/4996/Phoenix.png"],
+"Щит":["https://www.ravenpyros.com/application/files/5017/5280/4998/Shield.png"],
+"Эфирный ожог":["https://www.ravenpyros.com/application/files/2417/6963/4967/ICON_Aetherburn1.png", "https://www.ravenpyros.com/application/files/8617/6963/4967/ICON_Aetherburn2.png", "https://www.ravenpyros.com/application/files/4717/6963/4966/ICON_Aetherburn3.png"]};
 var EFF_CDN={
 'Повышение ТОЧ':['AccUp','AccuracyUp'],'Понижение ТОЧ':['AccDown','AccuracyDown'],
 'Повышение АТК':['AtkUp','AttackUp'],'Понижение АТК':['AtkDown','AttackDown'],
 'Повышение ЗАЩ':['DefUp','DefenseUp'],'Понижение ЗАЩ':['DefDown','DefenseDown'],
-'Повышение ВЕР':['FthUp','FaithUp'],'Понижение ВЕР':['FthDown','FaithDown'],
+'Повышение ВЕР':['InitUp','FthUp','FaithUp'],'Понижение ВЕР':['InitDown','FthDown','FaithDown'],
 'Повышение СОПР':['ResUp','ResistUp'],'Понижение СОПР':['ResDown','ResistDown'],
-'Повышение СКР':['InitUp','SpdUp'],'Понижение СКР':['InitDown','SpdDown'],
+'Повышение СКР':['SpdUp','InitUp'],'Понижение СКР':['SpdDown','InitDown'],
 'Восстановление':['Mend','Heal'],'Пламя':['Blaze','Fire'],'Провокация':['Taunt','Provocation'],
 'Проклятие':['Hex','Curse'],'Кровотечение':['Bleed'],'Тайная эгида':['ArcaneAegis','Arcane Aegis'],
 'Ужас':['Terrify','Fear'],'Заморозка':['Freeze','Frozen'],'Сон':['Sleep'],
@@ -840,6 +895,12 @@ var EFF_EN_REV={}; for(var eek in EFF_EN) EFF_EN_REV[EFF_EN[eek]]=eek;
 function ebBaseName(n){ return String(n||'').replace(/\s+(?:I{1,3}|IV|V)\s*[–-]\s*III$/,'').replace(/\s+(?:I{1,3}|IV|V)$/,'').trim(); }
 function ebIconCands(base, tierNum){
   var names=EFF_CDN[base]||[]; var out=[];
+  var RM0=({'1':'I','2':'II','3':'III','4':'IV','5':'V'})[tierNum]||'';
+  var rp=RP_ICON[base]||[];
+  if(rp.length){
+    if(tierNum) out.push(rp[Math.min(tierNum,rp.length)-1]);
+    if(out[out.length-1]!==rp[0] || !tierNum) out.push(rp[0]);
+  }
   var pth='https://godforge.gg/media/images/icons/abilities/statusEffects/ICON_';
   for(var i=0;i<names.length;i++){
     var nm=names[i];
@@ -1078,7 +1139,7 @@ function impFilterList(){
   else list.sort((a,b)=> (parseInt(a.imp.num,10)||0)-(parseInt(b.imp.num,10)||0));
   return list;
 }
-/* wpgs 30.11w37: словари импринтов (EN/RU) и редкости */
+/* wpgs 30.11w38: словари импринтов (EN/RU) и редкости */
 const IMP_EN={"Эпоха возрождения": "Age of Rebirth", "Древняя сила": "Ancient Might", "Благословение Грааля": "Grail's Blessing", "Благословение озера": "Lake's Blessing", "Дыхание жизни": "Breath of Life", "Разъяренный монстр": "Enraged Monster", "Вечный тлен": "Eternal Decay", "Вечный обманщик": "Eternal Trickster", "Око Ра": "Eye of Ra", "Око бури": "Eye of the Storm", "Соколиный рывок": "Falcon Charge", "Защита от огненной стихии": "Ward of Fire", "Ледяная кровь": "Icy Blood", "Предвидение": "Prescience", "Дар изобретательности": "Gift of Ingenuity", "Приземленный рывок": "Grounded Dash", "Оковы Хельхейма": "Helheim's Chains", "Внушительное присутствие": "Imposing Presence", "Суд Диюя": "Judgment of Diyu", "Хранитель Грааля": "Grail Keeper", "Царь богов": "King of Gods", "Отпечаток Белобога": "Mark of Belobog", "Взгляд Медузы": "Medusa's Gaze", "Объятия матери": "Mother's Embrace", "Мотивация": "Motivation", "Первозданное возвращение": "Primordial Return", "Пророческая мудрость": "Prophetic Wisdom", "Бушующий огонь внутри": "Burning Fire Within", "Запах крови": "Scent of Blood", "Небесный страж": "Celestial Guardian", "Солнечный указ": "Solar Edict", "Извержение души": "Soul Eruption", "Статический поток": "Static Flow", "Зловоние Шибальбы": "Xibalba's Stench", "Симфония ночи": "Symphony of the Night", "Нечестивые ветры": "Unholy Winds", "Объединить королевства": "Unite the Kingdoms", "Бдительность Авангарда": "Vanguard Vigilance", "Вуаль преломления": "Refracting Veil", "Неистовый воин": "Furious Warrior", "Взвешивание": "Weighing", "От нуля до героя": "Zero to Hero", "Очищение пламенем": "Purifying Flames", "Благословение Нила": "Nile's Blessing", "Пиршественное безумие": "Feeding Frenzy", "Жажда крови": "Bloodlust", "Великий архитектор": "Great Architect", "Баланс Маата": "Balance of Maat", "Вечная злоба": "Eternal Malice", "Хвала солнцу": "Praise the Sun", "Территориальный гнев": "Territorial Wrath", "Слуга Атена": "Aten's Servant", "Невольный узурпатор": "Reluctant Usurper", "Генерал Нила": "General of the Nile", "Проклятие фараона": "Pharaoh's Curse", "Убийца гигантов": "Giant Slayer", "Эгида валькирии": "Valkyrie's Aegis", "Возмездие стаи": "Pack Vengeance", "Тактика стаи": "Pack Tactics", "Холодные глубины": "Cold Depths", "Скандинавское предвидение": "Nordic Foresight", "Дева Мидгарда": "Maiden of Midgard", "Повелитель Мидгарда": "Lord of Midgard", "Ясновидение": "Clairvoyance", "Кожа драконьего рога": "Drake Hide", "Зимнее мастерство": "Winter Mastery", "Отряд": "Warband", "Клятва молчания": "Oath of Silence", "Мучительная гниль": "Agonizing Rot", "Благородный мученик": "Noble Martyr", "Отважная преданность": "Valiant Devotion", "Колоссальная стойкость": "Colossal Stamina", "Обмен ударами": "Exchange of Blows", "Руины Камелота": "Ruins of Camelot", "Сопротивление искушению": "Resisting Temptation", "Теневое мастерство": "Shadow Mastery", "Призыв правосудия": "Summoning Justice", "Отвага глупца": "Fool's Courage", "Эхо сердца": "Echo of the Heart", "Рыцарь охоты": "Knight of the Hunt", "Решимость влюблённых": "Lovers' Resolve", "Путеводный свет": "Guiding Light", "Противостояние судьбе": "Defying Fate", "Послушники плоти": "Acolytes of Flesh", "Конец экстаза": "End of Ecstasy", "Материнская аура": "Maternal Aura", "Предвидение Шарура": "Sharur's Foresight", "Окаменевшая магма": "Petrified Magma", "Дикарь": "Savage", "Ученый Хаммурапи": "Scholar of Hammurabi", "Непреложное повеление": "Unwavering Command", "Приветственная вечеринка": "Welcome Party", "Смертельная тень": "Deadly Shadow", "Шаманская кража": "Shaman's Theft", "Дар Кицунэ": "Kitsune's Gift", "Клятва мести": "Oath of Vengeance", "Страж врат": "Gatekeeper", "Честное сердце, прямой путь": "Honest Heart, Straight Path", "Прилив и отлив": "Ebb and Flow", "Глоток беды": "Gulp of Doom", "Багровый берсерк": "Crimson Berserk", "Метка зла": "Mark of Evil", "Навязчивый ужас": "Obsessive Dread", "Призыв из загробного мира": "Call from Beyond", "Восходящий поток": "Updraft", "Непоколебимая Онна-Муся": "Unshakable Onna-Musha", "Доблесть ахейцев": "Achaean Valor", "Спартанская решимость": "Spartan Resolve", "Обман путешественника": "Traveler's Trick", "Хаотическая диффузия": "Chaotic Diffusion", "Сдвиг реальности": "Reality Shift", "Пленённые жертвы": "Captured Prey", "Пир силы": "Feast of Strength", "Песнь возмездия": "Song of Vengeance", "Сила в единстве": "Strength in Unity", "Восковые крылья": "Wax Wings", "Красная дымка": "Red Haze", "Поэтический резонанс": "Poetic Resonance", "Серенада": "Serenade", "Двойная мотивация": "Double Motivation", "Дуэлянт-близнец": "Twin Duelist", "Пир с содранной кожей": "Flayed Feast", "Цветение": "Blossoming", "Путь психопомпа": "Psychopomp's Path", "Жатва душ": "Soul Harvest", "Смертельное очарование": "Deadly Charm", "Жертвенный обряд": "Ritual Sacrifice", "Колючий рот": "Thorny Maw", "Непоколебимый": "Unyielding", "Стойкость Отоми": "Otomi Fortitude", "Солнечный щит": "Sun Shield", "Скрытая диверсия": "Covert Sabotage", "Речная дева": "River Maiden", "Насыщенная удача": "Saturated Luck", "Искусство войны": "Art of War", "Персик бессмертия": "Peach of Immortality", "Эликсир духа": "Spirit Elixir", "Коварство куртизанки": "Courtesan's Cunning", "Неумолимая решимость": "Relentless Resolve", "Закалённый в боях": "Battle-Hardened", "Славный натиск": "Glorious Onslaught", "Стойкость": "Endurance", "Зловещее предзнаменование": "Sinister Omen", "Аура увядания": "Withering Aura", "Скрытая месть": "Hidden Vengeance", "Цикл сбора урожая": "Harvest Cycle", "Полуденный суд": "Midday Judgment", "Скрытое присутствие": "Hidden Presence", "Клятва богатыря": "Bogatyr's Oath", "Узы обновления": "Bonds of Renewal", "Решительный натиск": "Determined Onslaught", "Гармония роста": "Harmony of Growth", "Метка хищника": "Predator's Mark"};
 const IMP_RU={"Feeding Frenzy": "Пиршественное безумие", "Celestial Ward": "Небесная защита", "Charon Awaits": "Харон ждёт", "Cyclone Barrier": "Барьер циклона", "Endless Night": "Бесконечная ночь", "New Dawn": "Новый рассвет", "Nightmare Theft": "Кража кошмара", "Solar Barrier": "Солнечный барьер", "Sorceress Edict": "Указ волшебницы", "Storm Surge": "Прилив бури", "The Hunt Moves On": "Охота продолжается", "Unending Mischief": "Бесконечные проделки", "Unyielding Trickster": "Непоколебимый трикстер", "Vanir's Grace": "Милость ванов"};
 const HERO_RU={"Quetzalcoatl": "Кетцалькоатль", "Y Ddraig Goch": "И Драй Гох", "King Arthur": "Король Артур", "Viviane": "Вивиан", "Izanagi": "Идзанаги", "Anu": "Ану", "Hades": "Аид", "Fujin": "Фудзин", "Metztli": "Мецтли", "Grendel": "Грендель", "Izanami": "Идзанами", "Ra": "Ра", "Raijin": "Райдзин", "Svarog": "Сварог", "Hel": "Хель", "Yan Wang": "Янь Ван", "Athena": "Афина", "Isis": "Исида", "Apollo": "Аполлон", "Mulan": "Мулан", "Fenrir": "Фенрир", "Shamash": "Шамаш", "Morgan Le Fay": "Фея Моргана", "Lamashtu": "Ламашту", "Cizin": "Цизин", "Perun": "Перун", "Dracula": "Дракула", "Artemis": "Артемида", "Loki": "Локи", "Pazuzu": "Пазузу", "Sun Wukong": "Сунь Укун", "Heimdall": "Хеймдалль", "Freya": "Фрейя", "Ares": "Арес", "Anubis": "Анубис", "Hercules": "Геркулес", "Bastet": "Бастет", "Cleopatra": "Клеопатра", "Hound of Duat": "Гончая Дуата", "Imhotep": "Имхотеп", "Osiris": "Осирис", "Set": "Сет", "Ankhesenamon": "Анкхесенамон", "Babi": "Баби", "Nefertiti": "Нефертити", "Nitocris": "Нитокрис", "Ramses": "Рамзес", "Tutankhamun": "Тутанхамон", "Beowulf": "Беовульф", "Brynhild": "Брюнхильда", "Freki": "Фреки", "Geri": "Гери", "Ran": "Ран", "Torkell": "Торкелл", "Aslaug": "Аслауг", "Lagertha": "Лагерта", "Ragnar Lothbrok": "Рагнар Лодброк", "Seeress": "Провидица", "Sigurd": "Сигурд", "Skadi": "Скади", "Ulfhednar": "Ульфхеднар", "Vidar": "Видар", "Banshee": "Банши", "Bran": "Бран", "Gawain": "Гавейн", "Gogmagog": "Гогмагог", "Green Knight": "Зеленый рыцарь", "Mordred": "Мордред", "Percival": "Персиваль", "Cait Sith": "Кайт Сит", "Ceridwen": "Керидвен", "Dagonet": "Дагонет", "Isolde": "Изольда", "Mabon": "Мабон", "Tristan": "Тристан", "Aya": "Ая", "Gilgamesh": "Гильгамеш", "Ishtar": "Иштар", "Nanaya": "Наная", "Ninsun": "Нинсун", "Ninurta": "Нинурта", "Asag": "Асаг", "Enkidu": "Энкиду", "Nebuchadnezzar": "Навуходоносор", "Sargon": "Саргон", "Gozu": "Гозу", "Hattori Hanzo": "Хаттори Хандзо", "Himiko": "Химико", "Inari": "Инари", "Kenshin": "Кэнсин", "Mezu": "Мезу", "Musashi": "Мусаси", "Ryujin": "Рюдзин", "Akuma": "Акума", "Li Naomasa": "Ли Наомаса", "Oni": "Они", "Onryo": "Онрё", "Shinigami": "Синигами", "Tengu": "Тэнгу", "Tomoe Gozen": "Томоэ Годзэн", "Achilles": "Ахиллес", "Leonidas": "Леонид", "Odysseus": "Одиссей", "Pandora": "Пандора", "Persephone": "Персефона", "Polyphemus": "Полифем", "Cyclops": "Циклоп", "Eurydice": "Эвридика", "Hippolyta": "Ипполита", "Icarus": "Икар", "Minotaur": "Минотавр", "Muse": "Муза", "Orpheus": "Орфей", "Hunahpu": "Хунакпу", "Xbalanque": "Шбаланке", "Xipe Totec": "Шипе-Тотек", "Xochiquetzal": "Шочикецаль", "Xolotl": "Ксолотль", "Xquic": "Шкик", "Xtabay": "Кстабай", "Ixchel": "Икшель", "Lady Xoc": "Леди Ксок", "Shorn One": "Обритый", "Tzilacatzin": "Цилакацин", "Hou Yi": "Хоу И", "Jiutian": "Цзютянь", "Luoshen": "Луошэнь", "Nezha": "Нэчжа", "Sun Tzu": "Сунь Цзы", "Xi Wangmu": "Си Ванму", "Chang’e": "Чанъэ", "Diao Chan": "Дяо Чань", "Guan Yu": "Гуань Юй", "Lu Bu": "Лу Бу", "Ma Chao": "Ма Чао", "Shishi": "Шиши", "Devana": "Девана", "Koshchei": "Кощей", "Leshy": "Леший", "Mokosh": "Мокошь", "Poludnitsa": "Полудница", "Bauk": "Баук", "Dobrynya": "Добрыня", "Lada": "Лада", "Maria Morevna": "Мария Моревна", "Vesna": "Весна", "Volkodlak": "Волкодлак"};
@@ -1585,7 +1646,7 @@ function bossCard(b){
 /* ===== Тир-лист оружия (онлайн из Google Таблицы) ===== */
 let WPN_ONLINE=null, wSub=0;
 let gsWLastDiag={rows:0,matched:0,error:''};
-function wpDiagText(){ const d=gsWLastDiag||{}; const tot=(D.data&&D.data.weapons)?D.data.weapons.length:60; if(d.error) return 'Сборка 30.11w37. Google Таблица: '+d.error+' — показаны встроенные оценки'; if(WPN_ONLINE) return 'Сборка 30.11w37. Google Таблица (онлайн): сопоставлено '+(d.matched||Object.keys(WPN_ONLINE).length)+' из '+tot; return 'Сборка 30.11w37. встроенные оценки (таблица ещё не прочитана)'; }
+function wpDiagText(){ const d=gsWLastDiag||{}; const tot=(D.data&&D.data.weapons)?D.data.weapons.length:60; if(d.error) return 'Сборка 30.11w38. Google Таблица: '+d.error+' — показаны встроенные оценки'; if(WPN_ONLINE) return 'Сборка 30.11w38. Google Таблица (онлайн): сопоставлено '+(d.matched||Object.keys(WPN_ONLINE).length)+' из '+tot; return 'Сборка 30.11w38. встроенные оценки (таблица ещё не прочитана)'; }
 let WPF={q:(LS.get('wpQ','')||''),tier:(LS.get('wpTier','Все')||'Все'),rar:(LS.get('wpRare','Все')||'Все'),who:(LS.get('wpWho','Все')||'Все'),vs:(LS.get('wpVs','Все')||'Все'),sort:(LS.get('wpSort','best')||'best')};
 const WPN_TIERS=['S','A','B','C','D'];
 let WPN_RU2EN=null;
@@ -1996,7 +2057,7 @@ window.__wpRealCSV = window.gsParseCSV;
   setTimeout(fix, 400);
   setTimeout(fix, 1500);
 })();
-</script><div id="gfbuild" style="position:fixed;right:10px;bottom:8px;z-index:9999;font:11px/1.2 monospace;color:#fff;opacity:.28;pointer-events:none">30.11w37</div><style>
+</script><div id="gfbuild" style="position:fixed;right:10px;bottom:8px;z-index:9999;font:11px/1.2 monospace;color:#fff;opacity:.28;pointer-events:none">30.11w38</div><style>
 .grid{grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr))}
 .grid>*{min-width:0;max-width:100%}
 .hcard{min-width:0;overflow:hidden}
