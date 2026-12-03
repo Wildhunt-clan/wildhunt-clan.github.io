@@ -1662,7 +1662,8 @@ const BOSSES = [
  ]
 }
 ];
-BOSSES[0].stages={1:BOSSES[0].stats};
+BOSSES[0].stages={1:{lvl:'Lv. 10 \u00B7 Ранг 1',hp:'63 750',atk:'510',def:'450',spd:'120',fth:'135',acc:'30',res:'0',cri:'10%',cdmg:'50%',
+ rewards:[{g:1,name:'Золото',qty:'600'},{g:1,name:'Медаль подземелья',qty:'1'},{g:0,name:'Малый камень силы',qty:'1\u20133'}]}};
 const CLANBOSS = {id:'chronos', emoji:'⏳', name:'Chronos — клановый босс', tagline:'Бессмертен. Побеждает не урон, а дисциплина клана',
  core:'ОЗ у Хроноса нет в привычном смысле: урон клана наполняет шкалу «Эпоха». Сродство босса меняется ежедневно — состав под каждое сродство собирается заново.',
  mech:['Chronos бессмертен — не пытайтесь «убить» его, цель проходит по шкале «Эпоха».','Шкала «Эпоха» наполняется суммарным уроном клана за неделю — важен вклад каждого, а не один рекорд.','Сродство меняется ежедневно — перед боем смотрите сегодняшнее сродство и подбирайте пачку под цвет.','На клановом боссе действует кап урона 25% — стройте план урона вокруг него, перекачка сверх капа сгорает.','Анкролиния: анкор-танк держит удар босса, лекарь поддерживает его на ногах.','Щиты и перехват атак босса — задача щитовика; чистка дебаффов — задача поддержки.','Дешёвая ульта — стабильный урон каждый ход без перекоса в бёрст.'],
@@ -1754,16 +1755,16 @@ function bossPanel(b){
   <div class="notesbox"><h4>Заметки клана</h4><textarea id="nt-${b.id}" placeholder="Тактика, тайминги, кто что держит...">${esc(LS.get('note_'+b.id,''))}</textarea></div></div>`;
 }
 function stageBtns(b){
-  const st=b.stages||{}; let h='';
+  let h='';
   for(let n=1;n<=12;n++){
-    const has=!!st[n];
+    const has=!!stageData(b,n);
     h+='<button class="sbtn'+(n===1?' on':'')+(has?'':' na')+'" data-bid="'+b.id+'" data-n="'+n+'" title="'+(has?'Стадия '+n:'Стадия '+n+' — данных пока нет')+'" onclick="setBossStage(\''+b.id+'\','+n+')">'+n+'</button>';
   }
   return h;
 }
 function setBossStage(id,n){
   const b=BOSSES.find(x=>x.id===id); if(!b) return;
-  const d=(b.stages||{})[n];
+  const d=stageData(b,n);
   document.querySelectorAll('.sbtn[data-bid="'+id+'"]').forEach(el=>el.classList.toggle('on', +el.dataset.n===n));
   const cell=(v,l)=>'<div class="stcell"><div class="v">'+esc(v)+'</div><div class="k">'+esc(l)+'</div></div>';
   const grid=document.getElementById('bs-'+id);
@@ -1777,7 +1778,111 @@ function setBossStage(id,n){
     if(grid) grid.innerHTML='<div class="muted small" style="grid-column:1/-1">Стадия '+n+': данные пока не добавлены — пришлите скриншот с godforgedb, и я впишу цифры.</div>';
     if(lvl) lvl.textContent='';
   }
+  CUR_BOSS=id; CUR_STAGE=n; renderBossRewards(b,n);
 }
+/* --- данные стадии (встроенные + внесённые вручную) --- */
+let CUR_BOSS=null, CUR_STAGE=1;
+function stageData(b,n){
+  if(!b) return null;
+  const m=LS.get('stage_'+b.id+'_'+n, null);
+  if(m) return m;
+  return (b.stages||{})[n]||null;
+}
+function rewardIconFor(name){
+  const n=(name||'').toLowerCase();
+  if(n.includes('золот')) return 'https://godforgedb.app/images/rewards/ICON_Gold.png';
+  if(n.includes('медал')) return 'https://godforgedb.app/images/rewards/ICON_MEDAL_3Affinities.png';
+  if(n.includes('камень силы')) return 'https://godforgedb.app/images/rewards/ICON_AlchemyStones_LesserStrength.png';
+  return '';
+}
+function renderBossRewards(b,n){
+  const wrap=document.getElementById('brw-'+b.id); if(!wrap) return;
+  const t=document.getElementById('brt-'+b.id); if(t) t.textContent='Награды (стадия '+n+')';
+  const r=((stageData(b,n)||{}).rewards)||[];
+  const g=r.filter(x=>x.g), p=r.filter(x=>!x.g);
+  const row=x=>'<div class="ablock" style="display:flex;align-items:center;gap:10px">'
+    +(rewardIconFor(x.name)?'<img class="gric" loading="lazy" referrerpolicy="no-referrer" src="'+rewardIconFor(x.name)+'" alt="'+esc(x.name)+'" onerror="this.style.display=\'none\'">':'')
+    +'<div><b>'+esc(x.name)+'</b> × '+esc(x.qty||'—')+'</div></div>';
+  let h='';
+  if(!r.length){
+    h='<p class="muted small">Награды стадии '+n+' пока не добавлены — впишите их кнопкой «Внести вручную».</p>';
+  } else {
+    if(g.length) h+='<h4 style="color:var(--gold2);margin:6px 0 8px">Гарантированные</h4>'+g.map(row).join('');
+    if(p.length) h+='<h4 style="color:var(--gold2);margin:12px 0 8px">Возможные</h4>'+p.map(row).join('');
+  }
+  wrap.innerHTML=h;
+}
+function parseRew(t,g){
+  return (t||'').split(/\n+/).map(s=>s.trim()).filter(Boolean).map(line=>{
+    const m=line.match(/^(.+?)\s*[\u00D7xX]\s*(\S+)$/);
+    return m?{g:g,name:m[1].trim(),qty:m[2]}:{g:g,name:line,qty:''};
+  });
+}
+function ensureEditModal(){
+  if(document.getElementById('stmodal')) return;
+  const m=document.createElement('div'); m.id='stmodal'; m.className='stmodal';
+  m.innerHTML=`
+  <div class="stmbox">
+    <h3 id="em-title" class="serif">Внести данные</h3>
+    <p class="muted small">Заполните то, что видно на godforgedb; пустые поля покажутся как «—». Данные сохраняются в этом браузере.</p>
+    <label>Уровень и ранг (например: Lv. 10 \u00B7 Ранг 1)</label>
+    <input id="em-lvl">
+    <div class="stgrid2">
+      <div><label>ОЗ</label><input id="em-hp"></div>
+      <div><label>АТК</label><input id="em-atk"></div>
+      <div><label>ЗАЩ</label><input id="em-def"></div>
+      <div><label>СКР</label><input id="em-spd"></div>
+      <div><label>Вера</label><input id="em-fth"></div>
+      <div><label>Шанс крита</label><input id="em-cri"></div>
+      <div><label>К.УРОН</label><input id="em-cdmg"></div>
+      <div><label>СОПР</label><input id="em-res"></div>
+      <div><label>ТОЧН</label><input id="em-acc"></div>
+    </div>
+    <label>Гарантированные награды — по одной на строку, формат «Название × количество»</label>
+    <textarea id="em-g" rows="3"></textarea>
+    <label>Возможные награды — по одной на строку</label>
+    <textarea id="em-p" rows="2"></textarea>
+    <div class="stmrow">
+      <button class="btn" onclick="saveStageEdit()">Сохранить</button>
+      <button class="btn mini danger" onclick="resetStageEdit()">Сбросить стадию</button>
+      <button class="btn mini" onclick="closeModalEdit()">Отмена</button>
+    </div>
+  </div>`;
+  m.addEventListener('click',e=>{ if(e.target===m) closeModalEdit(); });
+  document.body.appendChild(m);
+}
+function openEditCur(){
+  if(!CUR_BOSS) return;
+  const b=BOSSES.find(x=>x.id===CUR_BOSS); if(!b) return;
+  ensureEditModal();
+  const d=stageData(b,CUR_STAGE)||{};
+  const r=d.rewards||[];
+  document.getElementById('em-title').textContent='Внести данные: '+(b.shortName||b.name)+', стадия '+CUR_STAGE;
+  document.getElementById('em-lvl').value=d.lvl||'';
+  ['hp','atk','def','spd','fth','cri','cdmg','res','acc'].forEach(k=>{
+    document.getElementById('em-'+k).value=d[k]||'';
+  });
+  document.getElementById('em-g').value=r.filter(x=>x.g).map(x=>x.name+' \u00D7 '+x.qty).join('\n');
+  document.getElementById('em-p').value=r.filter(x=>!x.g).map(x=>x.name+' \u00D7 '+x.qty).join('\n');
+  document.getElementById('stmodal').classList.add('on');
+}
+function saveStageEdit(){
+  const b=BOSSES.find(x=>x.id===CUR_BOSS); if(!b) return;
+  const o={lvl:document.getElementById('em-lvl').value.trim()};
+  ['hp','atk','def','spd','fth','cri','cdmg','res','acc'].forEach(k=>o[k]=document.getElementById('em-'+k).value.trim());
+  o.rewards=parseRew(document.getElementById('em-g').value,true).concat(parseRew(document.getElementById('em-p').value,false));
+  LS.set('stage_'+b.id+'_'+CUR_STAGE,o);
+  closeModalEdit();
+  setBossStage(b.id,CUR_STAGE);
+  toast('Стадия '+CUR_STAGE+' сохранена');
+}
+function resetStageEdit(){
+  LS.set('stage_'+CUR_BOSS+'_'+CUR_STAGE,null);
+  closeModalEdit();
+  setBossStage(CUR_BOSS,CUR_STAGE);
+  toast('Данные стадии сброшены');
+}
+function closeModalEdit(){ document.getElementById('stmodal').classList.remove('on'); }
 function openBoss(id){
   const b=BOSSES.find(x=>x.id===id); if(!b) return;
   const s=b.stats||{};
@@ -1801,7 +1906,7 @@ function openBoss(id){
     </div>
     <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;align-items:center">
       ${stageBtns(b)}
-      <span class="muted small" style="margin-left:6px">12 стадий · номер — характеристики стадии</span>
+      <span class="muted small" style="margin-left:6px">12 стадий · номер — характеристики и награды стадии</span><button class="btn mini" style="margin-left:8px" onclick="openEditCur()">\u270E Внести вручную</button></span>
     </div>
     <h3 id="bs-title-${b.id}" class="serif" style="color:var(--gold2);margin-top:12px">Характеристики (стадия 1)</h3>
     <div class="stgrid" id="bs-${b.id}">
@@ -1813,13 +1918,14 @@ function openBoss(id){
     ${pas.length?`<h4 style="color:var(--gold2);margin-top:12px">Пассивки</h4>${pas.map(bossAbHTML).join('')}`:''}
     <h3 class="serif" style="color:var(--gold2);margin-top:14px">Стражи</h3>
     ${b.guardians.map(guardianHTML).join('')}
-    <h3 class="serif" style="color:var(--gold2);margin-top:14px">Награды (стадия 1)</h3>
-    ${(b.rewards||[]).map(r=>`<div class="ablock" style="display:flex;align-items:center;gap:10px">
-      <img class="gric" loading="lazy" referrerpolicy="no-referrer" src="${r.icon}" alt="${esc(r.name)}" onerror="this.style.display='none'">
-      <div><b>${esc(r.name)}</b> × ${esc(r.qty)}</div></div>`).join('')||'<p class="muted">Нет данных</p>'}
+    <div id="brwrap-${b.id}">
+      <h3 id="brt-${b.id}" class="serif" style="color:var(--gold2);margin-top:14px">Награды (стадия 1)</h3>
+      <div id="brw-${b.id}"></div>
+    </div>
     ${compHTML(b.id)}
     <div class="notesbox"><h4>Заметки клана</h4><textarea id="nt-${b.id}" placeholder="Тактика, тайминги, кто что держит...">${esc(LS.get('note_'+b.id,''))}</textarea></div>
   `;
+  CUR_BOSS=b.id; CUR_STAGE=1; renderBossRewards(b,1);
   bindNotes($('#hpage'));
   $('#overlay').classList.add('on'); document.body.style.overflow='hidden'; $('#overlay').scrollTop=0;
 }/* ===== Тир-лист оружия (онлайн из Google Таблицы) ===== */
@@ -2264,6 +2370,14 @@ h2{position:relative;padding-bottom:8px}
 h2::after{content:'';position:absolute;left:0;bottom:0;width:70px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--gold),transparent)}
 tbody tr:nth-child(even) td{background:#0000000d}
 header{background:radial-gradient(700px 150px at 18% -35%,#c8963e26,transparent 70%),radial-gradient(520px 130px at 85% -35%,#a86fe014,transparent 70%),linear-gradient(#1a130bd8,#120d07f0)}
+.stmodal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;z-index:9999;padding:16px}
+.stmodal.on{display:flex}
+.stmbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;max-width:580px;width:100%;padding:18px;max-height:90vh;overflow:auto}
+.stmbox h3{color:var(--gold2);margin-bottom:8px}
+.stgrid2{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stmbox label{font-size:12px;color:var(--dim);display:block;margin:8px 0 3px}
+.stmbox input,.stmbox textarea{width:100%;background:#120c06;border:1px solid #ffffff26;border-radius:8px;color:var(--text);padding:7px 9px;font:inherit}
+.stmrow{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
 </style>
 </body>
 </html>
