@@ -203,6 +203,12 @@ tr:hover td{background:#ffffff06}
 .notesbox textarea{width:100%;min-height:90px;background:#14141f;border:1px solid #33334d;color:#eee;border-radius:8px;padding:10px;font-family:inherit;box-sizing:border-box}
 .small{font-size:13px}
 
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.bimg{height:190px;border-radius:8px;overflow:hidden;border:1px solid #ffffff26;background:#120c06;position:relative}
+.bimg img{width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
+.btag{display:inline-block;border:1px solid #b07de888;color:#d9b8ff;background:#b07de822;border-radius:999px;padding:2px 10px;font-size:12.5px}
+.gric{width:26px;height:26px;border-radius:6px;object-fit:contain;background:#120c06;border:1px solid #ffffff22;flex:0 0 auto}
+
 .hcard .pimg{margin:0 0 10px;border-radius:8px;overflow:hidden;border:1px solid #ffffff26;box-shadow:0 2px 10px #0006}
 .pimg svg{display:block;width:100%;height:auto}
 .hcard:hover .pimg svg{filter:brightness(1.1)}
@@ -1600,18 +1606,54 @@ function delEvent(id){ EVENTS = EVENTS.filter(e=>e.id!==id); LS.set('events',EVE
 
 /* ---------- БОССЫ: под-разделы + три состава ---------- */
 const BOSSES = [
-{id:'dark_tempest', emoji:'\u26A1', name:'The Dark Tempest — Shrine of Hercules', tagline:'Босс Башни Испытаний. Побеждает тот, кто держит дебаф на боссе без пауз',
+{id:'dark_tempest', emoji:'\u26A1', name:'The Dark Tempest — Shrine of Hercules', shortName:'The Dark Tempest',
+ sub:'Shrine of Hercules \u00B7 Башня Испытаний',
+ tagline:'Босс Башни Испытаний. Побеждает тот, кто держит дебаф на боссе без пауз',
+ img:'https://godforgedb.app/images/bosses/art/the-dark-tempest.webp', img2:'https://godforgedb.app/images/bosses/dungeon-cards/shrine-hercules.webp',
  core:'Босс Башни Испытаний (Shrine of Hercules). Стадия 1: ОЗ 63 750, атака 510, защита 450, скорость 120; в бой идут 5 героев против босса и двух стражей (Dark Protector и Dark Temptress). Вся тактика крутится вокруг одного правила: на боссе всегда должен висеть дебаф — без него он получает минус 50% урона и копит божественность на ульту, а дебафнутых врагов бьёт на 15% больнее.',
- mech:[
- 'Сила порчи (пассивка): пока на боссе нет дебафа, входящий урон снижен на 50%, и за каждую такую атаку босс получает +150 божественности. Также иммунен к Обездвиживанию (Disable).',
- 'Вечная тьма (ульта, 3000 божественности): снимает с себя все дебафы, лечится на 50% макс. ОЗ и получает Защиту вверх III на 3 хода. Копите дебафы так, чтобы ульты не обнуляли всю наработку.',
- 'Стражи — кнопки усиления: смерть Dark Protector вешает на босса Снижение защиты III на 4 хода (нельзя сопротивлением), смерть Dark Temptress — Снижение атаки III на 4 хода (тоже нельзя). Выбирайте момент их добивания.',
- 'Ловушка стражей: Dark Protector атакой Dark Purge снимает с босса ВСЕ дебафы, а Dark Temptress атакой Dark Spiral лечит босса на 25% макс. ОЗ. Не давайте стражам ходить перед вашим нюкером.',
- 'Незаурядная тьма (базовая): бьёт всех на 125% защиты + 110% атаки и срезает на 10% полоску хода тем, у кого висит Снижение точности.',
- 'Ослепляющая тьма (ядро, откат 3 хода): бьёт всех и вешает Снижение точности III на 2 хода — нужна чистка дебафов или запас сопротивления.',
- 'Ярость (пассивка): после 5 ульт босс получает +200% к урону — затянутый бой опасен, планируйте добивание до пятой ульты.',
- 'Мифическая стойкость: урон от Кислоты, Пламени и Кровотечения снижен на 75% — не стройте урон на этих эффектах. Иммунен к Lock Core, Lock Ultimate, Lock Passive и Очарованию.',
- 'Мифический дух и Мифический темп: эффекты снижения божественности и срезания полоски хода дают боссу стаки Arcane Aegis и Temporal Aegis — такие эффекты против него спамить не стоит.'
+ stats:{lvl:'Lv. 10 \u00B7 Ранг 1', hp:'63 750', atk:'510', def:'450', spd:'120', fth:'135', acc:'30', res:'0', cri:'10%', cdmg:'50%'},
+ abilities:[
+  {kind:'Базовая', name:'Неутолимая тьма', icon:'https://godforgedb.app/images/bosses/abilities/icon-the-dark-tempest-basic.png',
+   text:'Атака по всем врагам (125% ЗАЩ + 110% АТК) и срезает шкалу хода каждой цели под [Понижение ТОЧ I\u2013III] на 10%.'},
+  {kind:'Ядро', name:'Ослепляющая тьма', cd:'3', icon:'https://godforgedb.app/images/bosses/abilities/icon-the-dark-tempest-core.png',
+   text:'Атака по всем врагам (125% ЗАЩ + 110% АТК) и накладывает [Понижение ТОЧ I\u2013III] (III уровень) на 2 хода. Нужна чистка дебафов или запас сопротивления.'},
+  {kind:'Пассивка', name:'Сила порчи', icon:'https://godforgedb.app/images/bosses/abilities/icon-the-dark-tempest-strength-of-corruption.png',
+   text:'Пока на боссе нет дебафа, входящий урон снижен на 50%, и за каждую такую атаку босс получает +150 божественности. Иммунен к [Отключению].'},
+  {kind:'Пассивка', name:'Раскрытая слабость', tier:'Тир 1', icon:'https://godforgedb.app/images/bosses/abilities/icon-the-dark-tempest-exposed-weakness.png',
+   text:'Урон босса увеличен на 15%, и за каждую атаку по врагам под дебафом босс получает +50 божественности. Держите дебаф — и не давайте боссу бесплатной божественности.'},
+  {kind:'Ульта', name:'Вечная тьма', cost:'3000', icon:'https://godforgedb.app/images/bosses/abilities/icon-the-dark-tempest-ultimate.png',
+   text:'Снимает с себя все дебафы, лечится на 50% макс. ОЗ и получает [Повышение ЗАЩ I\u2013III] (III) на 3 хода. Копите дебафы так, чтобы ульты не обнуляли всю наработку.'},
+  {kind:'Пассивка', name:'Мифический дух', tier:'Тир 1', icon:'https://godforgedb.app/images/bosses/abilities/icon-boss-mythic-spirit.png',
+   text:'Эффекты снижения божественности дают боссу 1 стак [Тайной эгиды I\u2013III] — такие эффекты против него спамить не стоит.'},
+  {kind:'Пассивка', name:'Мифический темп', tier:'Тир 1', icon:'https://godforgedb.app/images/bosses/abilities/icon-boss-mythic-tempo.png',
+   text:'Эффекты срезания шкалы хода дают боссу 1 стак [Временной эгиды I\u2013III].'},
+  {kind:'Пассивка', name:'Ярость', icon:'https://godforgedb.app/images/bosses/abilities/icon-boss-wrath.png',
+   text:'После 5 активаций ульты урон босса увеличивается на 200% — затянутый бой опасен, планируйте добивание до пятой ульты. Иммунен к эффектам, повышающим стоимость божественности.'},
+  {kind:'Пассивка', name:'Мифическая стойкость', icon:'https://godforgedb.app/images/bosses/abilities/icon-boss-mythic-resilience.png',
+   text:'Урон от [Кислоты], [Пламени I\u2013III] и [Кровотечения] снижен на 75% — не стройте урон на этих эффектах. Иммунен к блоку ядра, ульты и пассивки, а также к [Очарованию].'}
+ ],
+ guardians:[
+  {name:'Dark Protector', img:'https://godforgedb.app/images/bosses/guardians/dark-protector.webp',
+   stats:{hp:'5 100', atk:'340', def:'190', spd:'100', fth:'0', acc:'30', res:'0', cri:'10%', cdmg:'50%'},
+   abilities:[
+    {kind:'Базовая', name:'Тёмное очищение', icon:'https://godforgedb.app/images/bosses/abilities/icon-dark-protector-basic.png',
+     text:'Атака по 1 врагу (400% АТК) и снимает с The Dark Tempest все дебафы. Не давайте стражу ходить перед вашим нюкером.'},
+    {kind:'Пассивка', name:'Павший страж', icon:'https://godforgedb.app/images/bosses/abilities/icon-dark-protector-passive.png',
+     text:'При гибели Dark Protector на босса накладывается [Понижение ЗАЩ I\u2013III] (III) на 4 хода — нельзя сопротивлением. Выбирайте момент добивания.'}
+   ]},
+  {name:'Dark Temptress', img:'https://godforgedb.app/images/bosses/guardians/dark-temptress.webp',
+   stats:{hp:'5 100', atk:'340', def:'190', spd:'100', fth:'0', acc:'30', res:'0', cri:'10%', cdmg:'50%'},
+   abilities:[
+    {kind:'Базовая', name:'Тёмная спираль', icon:'https://godforgedb.app/images/bosses/abilities/icon-dark-temptress-basic.png',
+     text:'Атака по 1 врагу (400% АТК) и лечит босса на 25% его макс. ОЗ. Следите за её ходами перед уроном команды.'},
+    {kind:'Пассивка', name:'Павший страж', icon:'https://godforgedb.app/images/bosses/abilities/icon-dark-temptress-passive.png',
+     text:'При гибели Dark Temptress на босса накладывается [Понижение АТК I\u2013III] (III) на 4 хода — нельзя сопротивлением.'}
+   ]}
+ ],
+ rewards:[
+  {icon:'https://godforgedb.app/images/rewards/ICON_Gold.png', name:'Золото', qty:'600'},
+  {icon:'https://godforgedb.app/images/rewards/ICON_MEDAL_3Affinities.png', name:'Медаль подземелья', qty:'1'},
+  {icon:'https://godforgedb.app/images/rewards/ICON_AlchemyStones_LesserStrength.png', name:'Малый камень силы', qty:'1\u20133'}
  ]
 }
 ];
@@ -1655,7 +1697,47 @@ function clearComp(key){ LS.set(key,[]); document.getElementById('chips-'+key).i
 const NAMES_RE=(()=>{ const ns=Object.keys(HERO).sort((a,b)=>b.length-a.length).map(n=>n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')); return new RegExp('(?<![\\p{L}])('+ns.join('|')+')(?![\\p{L}])','gu'); })();
 function hl(t){ return esc(t).replace(NAMES_RE, m=>heroChip(m)); }
 function bindNotes(root){ root.querySelectorAll('textarea[id^="nt-"]').forEach(t=>t.addEventListener('input',()=>LS.set('note_'+t.id.slice(3), t.value))); }
+function bossImg(b){
+  const alt=(b.shortName||b.name||'').replace(/"/g,'&quot;');
+  return '<img loading="lazy" referrerpolicy="no-referrer" alt="'+alt+'" src="'+b.img+'" data-cands="'+[b.img2].filter(Boolean).join('|')+'" onerror="imgFallback(this)">';
+}
 function bossCard(b){
+  const st=b.stats||{};
+  return `<div class="hcard leg" onclick="openBoss('${b.id}')">
+    <div class="bimg">${bossImg(b)}</div>
+    <h4>${esc(b.shortName||b.name)}</h4>
+    <div class="sub">${esc(b.sub||'')}</div>
+    <div class="rows">
+      <span class="mini">ОЗ ${esc(st.hp||'—')}</span><span class="mini">АТК ${esc(st.atk||'—')}</span>
+      <span class="mini">ЗАЩ ${esc(st.def||'—')}</span><span class="mini">СКР ${esc(st.spd||'—')}</span>
+      ${st.fth?`<span class="mini">ВЕРА ${esc(st.fth)}</span>`:''}
+    </div>
+    <div class="rows"><span class="btag">Босс</span>${st.lvl?`<span class="mini">${esc(st.lvl)}</span>`:''}</div>
+  </div>`;
+}
+function bossAbHTML(a){
+  return '<div class="ablock"><div class="abrow">'+picImg([a.icon], a.kind, esc(a.name||''))
+    +'<div class="abmain"><div class="abtitle">'+esc(a.kind)
+    +(a.cd?' · КД '+esc(a.cd):'')+(a.cost?' · '+esc(a.cost)+' божественности':'')+(a.tier?' · '+esc(a.tier):'')
+    +(a.name?' — «'+esc(a.name)+'»':'')+'</div>'
+    +'<div class="abtext">'+badgify(esc(a.text))+'</div></div></div></div>';
+}
+function guardianHTML(g){
+  const s=g.stats||{};
+  const cell=(v,l)=>`<div class="stcell"><div class="v">${esc(v)}</div><div class="k">${l}</div></div>`;
+  return `<div class="panel" style="margin:12px 0">
+    <div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap">
+      <div class="bimg" style="flex:0 0 150px;height:170px">${g.img?`<img loading="lazy" referrerpolicy="no-referrer" alt="${esc(g.name)}" src="${g.img}" onerror="this.style.display='none'">`:''}</div>
+      <div style="flex:1;min-width:230px">
+        <h4 style="color:var(--gold2);font-family:Georgia,serif;margin:2px 0 2px">${esc(g.name)}</h4>
+        <p class="muted" style="margin:0 0 6px">Страж босса</p>
+        <div class="stgrid">${cell(s.hp||'—','ОЗ')}${cell(s.atk||'—','АТК')}${cell(s.def||'—','ЗАЩ')}${cell(s.spd||'—','СКР')}${cell(s.acc||'—','ТОЧ')}</div>
+      </div>
+    </div>
+    ${g.abilities.map(bossAbHTML).join('')}
+  </div>`;
+}
+function bossPanel(b){
   return `<div class="panel boss"><h3>${b.emoji} ${b.name}</h3>
   <p class="tagline">${esc(b.tagline)}</p>
   <h4>Суть боя</h4><p>${hl(b.core)}</p>
@@ -1663,7 +1745,43 @@ function bossCard(b){
   ${compHTML(b.id)}
   <div class="notesbox"><h4>Заметки клана</h4><textarea id="nt-${b.id}" placeholder="Тактика, тайминги, кто что держит...">${esc(LS.get('note_'+b.id,''))}</textarea></div></div>`;
 }
-/* ===== Тир-лист оружия (онлайн из Google Таблицы) ===== */
+function openBoss(id){
+  const b=BOSSES.find(x=>x.id===id); if(!b) return;
+  const s=b.stats||{};
+  const cell=(v,l)=>`<div class="stcell"><div class="v">${esc(v)}</div><div class="k">${l}</div></div>`;
+  $('#hpage').innerHTML = `
+    <button class="close" onclick="closeHero()">✕</button>
+    <div style="display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap">
+      <div class="bimg" style="flex:0 0 240px;max-width:240px;height:280px">${bossImg(b)}</div>
+      <div style="flex:1;min-width:250px">
+        <h2>${esc(b.shortName||b.name)}</h2>
+        <p style="margin:4px 0 10px">
+          <span class="btag">Босс</span>
+          <span class="pill">${esc(b.sub||'')}</span>
+          ${s.lvl?`<span class="mini">${esc(s.lvl)}</span>`:''}
+        </p>
+        <p class="muted" style="max-width:640px">${esc(b.core)}</p>
+      </div>
+    </div>
+    <h3 class="serif" style="color:var(--gold2);margin-top:14px">Характеристики (стадия 1)</h3>
+    <div class="stgrid">
+      ${cell(s.hp||'—','ОЗ')}${cell(s.atk||'—','АТК')}${cell(s.def||'—','ЗАЩ')}${cell(s.spd||'—','СКР')}
+      ${cell(s.fth||'—','Вера')}${cell(s.cri||'—','Шанс крита')}${cell(s.cdmg||'—','К.УРОН')}${cell(s.res||'—','СОПР')}${cell(s.acc||'—','ТОЧН')}
+    </div>
+    <h3 class="serif" style="color:var(--gold2);margin-top:14px">Умения босса</h3>
+    ${b.abilities.map(bossAbHTML).join('')}
+    <h3 class="serif" style="color:var(--gold2);margin-top:14px">Стражи</h3>
+    ${b.guardians.map(guardianHTML).join('')}
+    <h3 class="serif" style="color:var(--gold2);margin-top:14px">Награды (стадия 1)</h3>
+    ${(b.rewards||[]).map(r=>`<div class="ablock" style="display:flex;align-items:center;gap:10px">
+      <img class="gric" loading="lazy" referrerpolicy="no-referrer" src="${r.icon}" alt="${esc(r.name)}" onerror="this.style.display='none'">
+      <div><b>${esc(r.name)}</b> × ${esc(r.qty)}</div></div>`).join('')||'<p class="muted">Нет данных</p>'}
+    ${compHTML(b.id)}
+    <div class="notesbox"><h4>Заметки клана</h4><textarea id="nt-${b.id}" placeholder="Тактика, тайминги, кто что держит...">${esc(LS.get('note_'+b.id,''))}</textarea></div>
+  `;
+  bindNotes($('#hpage'));
+  $('#overlay').classList.add('on'); document.body.style.overflow='hidden'; $('#overlay').scrollTop=0;
+}/* ===== Тир-лист оружия (онлайн из Google Таблицы) ===== */
 let WPN_ONLINE=null, wSub=0;
 let gsWLastDiag={rows:0,matched:0,error:''};
 function wpDiagText(){ const d=gsWLastDiag||{}; const tot=(D.data&&D.data.weapons)?D.data.weapons.length:60; if(d.error) return 'Сборка 30.11w51. Google Таблица: '+d.error+' — показаны встроенные оценки'; if(WPN_ONLINE) return 'Сборка 30.11w51. Google Таблица (онлайн): сопоставлено '+(d.matched||Object.keys(WPN_ONLINE).length)+' из '+tot; return 'Сборка 30.11w51. встроенные оценки (таблица ещё не прочитана)'; }
@@ -1874,16 +1992,10 @@ function renderBosses(){
     $('#bossPane').innerHTML='<div class="panel"><h3>Боссы</h3><p class="muted">Раздел в наполнении. Карточки боссов добавим заново — по механикам со страниц godforge.gg.</p></div>';
     return;
   }
-  $('#bossSubTabs').innerHTML=BOSSES.map((b,i)=>`<button data-t="${b.name}" onclick="pickBoss(${i})">${b.emoji} ${b.name}</button>`).join('');
-  const saved=LS.get('bossSub',0);
-  pickBoss(saved<BOSSES.length?saved:0);
-}
-function pickBoss(i){ curBoss=i; LS.set('bossSub',i);
-  $('#bossPane').innerHTML=bossCard(BOSSES[i]); bindNotes($('#bossPane'));
-  subsMark($('#bossSubTabs'),i);
-}
-function renderClanBoss(){
-  $('#clanPane').innerHTML=bossCard(CLANBOSS); bindNotes($('#clanPane'));
+  $('#bossSubTabs').innerHTML='';
+  $('#bossPane').innerHTML='<div class="bgrid">'+BOSSES.map(bossCard).join('')+'</div>';
+}function renderClanBoss(){
+  $('#clanPane').innerHTML=bossPanel(CLANBOSS); bindNotes($('#clanPane'));
 }
 const HEROSUBS=[['Герои','sub-heroes','renderHeroGrid'],['Тир-лист','sub-tl','renderTier'],['Сравнение','sub-cmp','renderCompare']];
 /* ---------- механические фильтры ---------- */
