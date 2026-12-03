@@ -241,6 +241,14 @@ tr:hover td{background:#ffffff06}
 #ebpop .ebpop-en{font-size:12px;color:#b9a583;margin-bottom:4px}
 #ebpop .ebpop-tp{display:inline-block;font-size:11px;padding:1px 8px;border:1px solid #6b5a3c;border-radius:8px;margin-bottom:6px;color:#d8c69e}
 #ebpop .ebpop-ds{color:#e6d9c3}
+
+/* ===== GG-SYNC: блок изменений ===== */
+.chg{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0}
+.chgh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.chgd{font-size:13.5px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+.chgd del{color:#ff8d7a;background:rgba(224,75,47,.14);text-decoration:line-through;padding:0 2px;border-radius:4px}
+.chgd ins{color:#a8f08a;background:rgba(125,217,87,.12);text-decoration:none;padding:0 2px;border-radius:4px}
+#nav button.haschg::after{content:'●';color:var(--acc);margin-left:4px;font-size:9px;vertical-align:top}
 </style>
 </head>
 <body>
@@ -291,6 +299,16 @@ tr:hover td{background:#ffffff06}
     <div id="sub-effects" class="subpane" style="display:none"></div>
   </section>
   <section class="tab" id="tab-События"></section>
+  <section class="tab" id="tab-Изменения">
+    <div class="wrap">
+      <div class="panel">
+        <h3 class="serif" style="color:var(--gold2)">Изменения</h3>
+        <p class="muted" id="chg-meta">Загрузка…</p>
+        <div id="chg-list"></div>
+      </div>
+    </div>
+  </section>
+
 </main>
 <div class="overlay" id="overlay"><div class="hpage" id="hpage"></div></div>
 <div class="toast" id="toast"></div>
@@ -344,7 +362,7 @@ function heroChip(name){
 }
 
 /* ---------- вкладки ---------- */
-const NAV = ['Главная','Состав','Герои','Боссы','Клан БОСС','Снаряжение','События'];
+const NAV = ['Главная','Состав','Герои','Боссы','Клан БОСС','Снаряжение','События','Изменения'];
 let curTab = 'Главная';
 function showTab(name){
   curTab = name;
@@ -358,6 +376,7 @@ function showTab(name){
   if(name==='Клан БОСС') renderClanBoss();
   if(name==='Снаряжение') buildGear();
   if(name==='Главная') renderHome();
+  if(name==='Изменения') renderChanges();
   location.hash = encodeURIComponent(name);
 }
 
@@ -375,7 +394,8 @@ const NAVICON={
  'Боссы':'<svg class="navicon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/><circle cx="9.5" cy="11" r="1" fill="currentColor"/><circle cx="14.5" cy="11" r="1" fill="currentColor"/><path d="M10 19v2M14 19v2"/></svg>',
  'Клан БОСС':'<svg class="navicon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>',
  'Снаряжение':'<svg class="navicon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M4.9 4.9l2.9 2.9M16.2 16.2l2.9 2.9M19.1 4.9l-2.9 2.9M7.8 16.2l-2.9 2.9"/></svg>',
- 'События':'<svg class="navicon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>'
+ 'События':'<svg class="navicon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>',
+ 'Изменения':'<svg class="navicon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v5l3 3"/></svg>'
 };
 /* ---------- брендинг ---------- */
 function initBrand(){
@@ -2081,7 +2101,100 @@ window.__wpRealCSV = window.gsParseCSV;
   setTimeout(fix, 400);
   setTimeout(fix, 1500);
 })();
-</script><div id="gfbuild" style="position:fixed;right:10px;bottom:8px;z-index:9999;font:11px/1.2 monospace;color:#fff;opacity:.28;pointer-events:none">30.11w51</div><style>
+</script><script>
+/* ===== GG-SYNC v1: описания с godforge.gg + блок «Изменения» =====
+   Читает gg_data.json и gg_changes.json рядом с этим файлом.
+   Таблицы тиров не трогает — они грузятся как раньше из Google Sheets. */
+var GG = {meta:null, changes:null, applied:0};
+function ggEnRu(t){
+  return String(t||'')
+    .replace(/(^|\n)\s*Basic\s*:/gi, '$1Базовая:')
+    .replace(/(^|\n)\s*(Active|Core)\s*:/gi, '$1Основная:')
+    .replace(/(^|\n)\s*Ult(?:imate)?\s*:/gi, '$1Ульта:')
+    .replace(/(^|\n)\s*Passive\s*:/gi, '$1Пассивка:');
+}
+function ggNorm(s){ return String(s||'').toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-я0-9]/gi,''); }
+function ggApply(pkg){
+  if(!pkg || !pkg.overrides) return 0;
+  var ov=pkg.overrides, n=0;
+  try{
+    if(ov.heroAbilities){ Object.keys(ov.heroAbilities).forEach(function(en){
+      var h=HERO[en]||HERO[en.toLowerCase()]; if(!h) return;
+      var txt=ggEnRu(ov.heroAbilities[en]);
+      if(txt && txt!==h.abilities){ h.abilities=txt; n++; }
+    }); }
+    if(ov.skills){ Object.keys(ov.skills).forEach(function(en){
+      var arr=ov.skills[en];
+      if(HERO[en] && Array.isArray(arr) && arr.length && JSON.stringify(D.data.skills[en]||[])!==JSON.stringify(arr)){ D.data.skills[en]=arr; n++; }
+    }); }
+    if(ov.awakenings){ Object.keys(ov.awakenings).forEach(function(en){
+      var arr=ov.awakenings[en];
+      if(Array.isArray(arr) && arr.length){ D.data.awakenings[en]=arr; n++; }
+    }); }
+    if(ov.imprints){ Object.keys(ov.imprints).forEach(function(en){
+      var o=ov.imprints[en]||{};
+      D.data.imprints.forEach(function(i){
+        if(i.hero===en || ggNorm(i.hero)===ggNorm(en)){
+          if(o.effect && i.effect!==o.effect){ i.effect=o.effect; n++; }
+          if(o.note) i.note=o.note;
+        }
+      });
+    }); }
+    if(ov.weapons){ Object.keys(ov.weapons).forEach(function(en){
+      var o=ov.weapons[en]||{}, slug=ggNorm(en), w=null;
+      var ru=(window.WPN_EN2RU||{})[slug];
+      if(ru) w=D.data.weapons.filter(function(x){ return ggNorm(x.name)===ggNorm(ru); })[0];
+      if(!w) w=D.data.weapons.filter(function(x){ return ggNorm(x.name)===slug; })[0];
+      if(!w) return;
+      ['effect','levels','loc','cd','rarity','faction'].forEach(function(k){ if(o[k] && o[k]!==w[k]){ w[k]=o[k]; n++; } });
+    }); }
+  }catch(e){ console.warn('GG-SYNC: ошибка применения', e); }
+  return n;
+}
+function ggBadge(){
+  try{
+    var b=document.getElementById('gfbuild');
+    if(b && GG.meta && GG.meta.fetched_at){
+      var d=String(GG.meta.fetched_at).slice(5,10).replace('-','.');
+      if(b.textContent.indexOf('gg ')<0) b.textContent += ' · gg '+d;
+    }
+  }catch(e){}
+}
+function ggLoad(){
+  try{
+    fetch('gg_data.json').then(function(r){ return r.ok? r.json(): null; }).then(function(pkg){
+      if(!pkg) return;
+      var n=ggApply(pkg); GG.meta=pkg.meta||null; GG.applied=n;
+      if(n>0 && curTab) showTab(curTab);
+      ggBadge();
+    }).catch(function(e){ console.warn('GG-SYNC: gg_data.json недоступен', e); });
+    fetch('gg_changes.json').then(function(r){ return r.ok? r.json(): null; }).then(function(j){
+      if(!j) return; GG.changes=j;
+      var btn=document.querySelector('#nav button[data-t="Изменения"]');
+      if(btn && (j.items||[]).length) btn.classList.add('haschg');
+    }).catch(function(e){ console.warn('GG-SYNC: gg_changes.json недоступен', e); });
+  }catch(e){ console.warn('GG-SYNC: сбой загрузчика', e); }
+}
+function renderChanges(){
+  var el=document.getElementById('chg-list'); if(!el) return;
+  if(!GG.changes){ el.innerHTML='<p class="muted">Данных пока нет: файл gg_changes.json появится после первого запуска скрипта синхронизации (его кладут рядом с этим файлом).</p>'; return; }
+  var items=(GG.changes.items||[]).slice().reverse();
+  var meta=document.getElementById('chg-meta');
+  if(meta) meta.textContent = 'Синхронизация: '+String(GG.changes.updated_at||'').slice(0,10)+' · изменений: '+items.length+' · источник: godforge.gg';
+  if(!items.length){ el.innerHTML='<p class="muted">Изменений нет — godforge.gg с прошлого запуска не менялся.</p>'; return; }
+  var KIND={'skills':'Умения','imprint':'Отпечаток','weapon':'Оружие','hero':'Герой','awaken':'Пробуждение','new':'Новая страница','gone':'Страница исчезла'};
+  el.innerHTML = items.map(function(it){
+    return '<div class="chg" id="chg-'+esc(it.id||'')+'">'
+      +'<div class="chgh"><span class="pill">'+esc(KIND[it.kind]||it.kind)+'</span>'
+      +'<b class="serif" style="color:var(--gold2)">'+esc(it.title||'')+'</b>'
+      +'<span class="muted" style="margin-left:auto">'+esc(it.ts||'')+'</span></div>'
+      +'<div class="chgd">'+(it.diff_html||'')+'</div>'
+      +'</div>';
+  }).join('');
+}
+setTimeout(ggLoad, 300);
+</script>
+<div id="gfbuild" style="position:fixed;right:10px;bottom:8px;z-index:9999;font:11px/1.2 monospace;color:#fff;opacity:.28;pointer-events:none">30.11w51</div><style>
 .grid{grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr))}
 .grid>*{min-width:0;max-width:100%}
 .hcard{min-width:0;overflow:hidden}
