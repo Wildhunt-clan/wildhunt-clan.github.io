@@ -1729,7 +1729,18 @@ BOSSES[0].stages={
 };
 const _rwL=[{icon:'https://godforgedb.app/images/rewards/ICON_Gold.png',name:'Золото',qty:'600'},{icon:'https://godforgedb.app/images/rewards/ICON_MEDAL_3Affinities.png',name:'Медаль подземелья',qty:'1'},{icon:'https://godforgedb.app/images/rewards/ICON_AlchemyStones_LesserCunning.png',name:'Малый камень хитрости',qty:'1\u20133'}];
 BOSSES[1].stages={
-  1:{lvl:'Lv. 10 \u00B7 Ранг 1',hp:'76 500',atk:'510',def:'390',spd:'120',fth:'135',acc:'30',res:'50',cri:'10%',cdmg:'50%',asc:'0',rw:_rwL}
+  1:{lvl:'Lv. 10 \u00B7 Ранг 1',hp:'76 500',atk:'510',def:'390',spd:'120',fth:'135',acc:'30',res:'50',cri:'10%',cdmg:'50%',asc:'0',rw:_rwL},
+  2:{lvl:'Lv. 12 \u00B7 Ранг 2',hp:'88 743',atk:'592',def:'454',spd:'120',fth:'135',acc:'30',res:'50',cri:'10%',cdmg:'50%',asc:'0'},
+  3:{lvl:'Lv. 15 \u00B7 Ранг 2',hp:'103 986',atk:'693',def:'514',spd:'120',fth:'135',acc:'30',res:'60',cri:'10%',cdmg:'50%',asc:'0'},
+  4:{lvl:'Lv. 18 \u00B7 Ранг 2',hp:'115 076',atk:'767',def:'568',spd:'120',fth:'135',acc:'30',res:'60',cri:'10%',cdmg:'50%',asc:'0'},
+  5:{lvl:'Lv. 25 \u00B7 Ранг 3',hp:'169 106',atk:'1 127',def:'791',spd:'120',fth:'144',acc:'50',res:'70',cri:'60%',cdmg:'70%',asc:'2'},
+  6:{lvl:'Lv. 40 \u00B7 Ранг 4',hp:'254 515',atk:'1 697',def:'1 191',spd:'120',fth:'144',acc:'50',res:'70',cri:'60%',cdmg:'70%',asc:'2'},
+  7:{lvl:'Lv. 60 \u00B7 Ранг 6 \u00B7 Возр. 4',hp:'247 762',atk:'1 652',def:'2 202',spd:'120',fth:'144',acc:'90',res:'90',cri:'110%',cdmg:'90%',asc:'4'},
+  8:{lvl:'Lv. 80 \u00B7 Ранг 6 \u00B7 Возр. 6',hp:'296 588',atk:'1 977',def:'2 636',spd:'120',fth:'144',acc:'90',res:'90',cri:'110%',cdmg:'90%',asc:'6'},
+  9:{lvl:'Lv. 100 \u00B7 Ранг 6 \u00B7 Возр. 6',hp:'355 036',atk:'2 367',def:'3 156',spd:'120',fth:'144',acc:'120',res:'130',cri:'150%',cdmg:'110%',asc:'6'},
+  10:{lvl:'Lv. 120 \u00B7 Ранг 6 \u00B7 Возр. 6',hp:'425 001',atk:'2 833',def:'3 778',spd:'120',fth:'144',acc:'120',res:'130',cri:'150%',cdmg:'110%',asc:'6'},
+  11:{lvl:'Lv. 150 \u00B7 Ранг 6 \u00B7 Возр. 6',hp:'556 631',atk:'3 711',def:'4 948',spd:'120',fth:'144',acc:'160',res:'140',cri:'190%',cdmg:'130%',asc:'6'},
+  12:{lvl:'Lv. 180 \u00B7 Ранг 6 \u00B7 Возр. 6',hp:'729 029',atk:'4 860',def:'6 480',spd:'120',fth:'144',acc:'160',res:'140',cri:'190%',cdmg:'150%',asc:'6'}
 };
 const CLANBOSS = {id:'chronos', emoji:'⏳', name:'Chronos — клановый босс', tagline:'Бессмертен. Побеждает не урон, а дисциплина клана',
  core:'ОЗ у Хроноса нет в привычном смысле: урон клана наполняет шкалу «Эпоха». Сродство босса меняется ежедневно — состав под каждое сродство собирается заново.',
@@ -1821,6 +1832,14 @@ function bossPanel(b){
   ${compHTML(b.id)}
   <div class="notesbox"><h4>Заметки клана</h4><textarea id="nt-${b.id}" placeholder="Тактика, тайминги, кто что держит...">${esc(LS.get('note_'+b.id,''))}</textarea></div></div>`;
 }
+function stageNote(b){
+  const st=b.stages||{}; const ex=[];
+  for(let n=1;n<=12;n++) if(st[n]) ex.push(n);
+  if(ex.length===0) return '12 стадий · точных цифр пока нет';
+  if(ex.length===12) return '12 стадий · все точные';
+  const tail=ex.length<12?' · остальные — пришлите скриншот':'';
+  return '12 стадий · точные — '+ex.join(', ')+tail;
+}
 function stageBtns(b){
   const st=b.stages||{}; let h='';
   for(let n=1;n<=12;n++){
@@ -1879,7 +1898,7 @@ function openBoss(id){
     </div>
     <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;align-items:center">
       ${stageBtns(b)}
-      <span class="muted small" style="margin-left:6px">12 стадий · точные — 1, 2, 6, 12 · остальные — оценка</span>
+      <span class="muted small" style="margin-left:6px">${stageNote(b)}</span>
     </div>
     <h3 id="bs-title-${b.id}" class="serif" style="color:var(--gold2);margin-top:12px">Характеристики (стадия 1)</h3>
     <div class="stgrid" id="bs-${b.id}">
