@@ -1761,8 +1761,59 @@ const BOSSES = [
   {icon:'https://godforgedb.app/images/rewards/ICON_AlchemyStones_LesserWisdom.png', name:'Малый камень мудрости', qty:'1\u20133'}
  ]
 }
-];
-const _rw1=[{icon:'https://godforgedb.app/images/rewards/ICON_Gold.png',name:'Золото',qty:'600'},{icon:'https://godforgedb.app/images/rewards/ICON_MEDAL_3Affinities.png',name:'Медаль подземелья',qty:'1'},{icon:'https://godforgedb.app/images/rewards/ICON_AlchemyStones_LesserStrength.png',name:'Малый камень силы',qty:'1\u20133'}];
+
+,
+{id:'desecrated_daimyo', emoji:'\uD83C\uDFEF', name:'The Desecrated Daimyo — Annwn', shortName:'The Desecrated Daimyo',
+ sub:'Annwn \u00B7 Башня Распри',
+ tagline:'Босс Башни Распри. Под [Барьером] лечится, копит божественность и контратакует, а его ульта дорожает со смертью стражей — убивайте гварда перед добиванием',
+ img:'https://godforgedb.app/images/bosses/art/the-desecrated-daimyo.webp', img2:'https://godforgedb.app/images/bosses/dungeon-cards/annwn.webp',
+ core:'Босс Башни Распри (Annwn). Стадия 1: ОЗ 63 750, атака 595, защита 410, скорость 100; в бой идут 5 героев против босса и двух стражей (Desecrated Acolyte и Desecrated Guard). Ядро тактики — божественность: ульта «Извечная порча» стоит 4000 и при активации снижает стоимость на 500, а каждое срезание божественности или шкалы хода даёт даймё стак эгиды — снижайте по делу, а не спамом. Пока даймё под [Барьером], он лечится на 10% макс. ОЗ и отвечает «Клинком покорителя», поэтому не долбите его под барьером. Урон от кислоты, пламени и кровотечения снижен на 75% — ставка на чистый урон и дисциплину ульт. Смерть стражей бьёт по боссу: гибель аколита дорожает его ульту на 1000, гибель гварда обнуляет божественность.',
+ stats:{lvl:'Lv. 10 \u00B7 Ранг 1', hp:'63 750', atk:'595', def:'410', spd:'100', fth:'135', acc:'30', res:'0', cri:'10%', cdmg:'50%'},
+ abilities:[
+  {kind:'Базовая', name:'Клинок покорителя', icon:'https://godforgedb.app/images/bosses/abilities/icon-the-desecrated-daimyo-basic.png',
+   text:'Атака по всем врагам (250% АТК) и накладывает [Понижение веры III] на 1 ход — лечитесь и держите веру выше.'},
+  {kind:'Ядро', name:'Приказ даймё', cd:'3', icon:'https://godforgedb.app/images/bosses/abilities/icon-the-desecrated-daimyo-core.png',
+   text:'Атака по всем врагам (250% АТК) и накладывает [Понижение скорости III] на 2 хода. Нужна чистка дебафов или запас сопротивления.'},
+  {kind:'Пассивка', name:'Осквернённое прорицание', tier:'Тир 1 \u00B7 Lv. 1\u201324', icon:'https://godforgedb.app/images/bosses/abilities/icon-the-desecrated-daimyo-desecrated-divination.png',
+   text:'Повышает божественность даймё на 200 и лечит его на 10% макс. ОЗ, когда его атакуют под [Барьером]. Иммунен ко всем [Отключениям]. Тиры меняются с уровнем босса: Тир 1 — Lv. 1\u201324 (+200), Тир 2 — 25\u201399 (+300), Тир 3 — 100+ (+400).'},
+  {kind:'Пассивка', name:'Неослабный удар', tier:'Тир 1 \u00B7 Lv. 1\u201324', icon:'https://godforgedb.app/images/bosses/abilities/icon-the-desecrated-daimyo-relentless-strike.png',
+   text:'Активирует «Клинок покорителя», когда даймё атакован под [Барьером]. Шанс активации снижен на 100%, если даймё не под [Повышением скорости] или [Повышением веры] — не давайте стражам вешать эти бафы. Тиры: Тир 1 — Lv. 1\u201324 (\u2212100%), Тир 2 — 25\u201399 (\u221275%), Тир 3 — 100+ (\u221250%).'},
+  {kind:'Ульта', name:'Извечная порча', cost:'4000', icon:'https://godforgedb.app/images/bosses/abilities/icon-the-desecrated-daimyo-ultimate.png',
+   text:'Снимает все [Дебафы] с даймё и накладывает на него [Барьер] 30% ОЗ, затем снижает стоимость его божественности на 500. Планируйте чистку дебафов после её активации.'},
+  {kind:'Пассивка', name:'Мифический дух', tier:'Тир 1 \u00B7 Lv. 1\u201339', icon:'https://godforgedb.app/images/bosses/abilities/icon-boss-mythic-spirit.png',
+   text:'Каждый эффект снижения божественности даёт даймё 1 стак [Тайной эгиды I\u2013III] — срезка божественности имеет цену. Тиры: Тир 1 — Lv. 1\u201339, Тир 2 — 40\u2013129, Тир 3 — 130+.'},
+  {kind:'Пассивка', name:'Мифический темп', tier:'Тир 1 \u00B7 Lv. 1\u201339', icon:'https://godforgedb.app/images/bosses/abilities/icon-boss-mythic-tempo.png',
+   text:'Каждый эффект срезания шкалы хода даёт даймё 1 стак [Временной эгиды I\u2013III]. Тиры: Тир 1 — Lv. 1\u201339, Тир 2 — 40\u2013129, Тир 3 — 130+.'},
+  {kind:'Пассивка', name:'Ярость', icon:'https://godforgedb.app/images/bosses/abilities/icon-boss-wrath.png',
+   text:'После 5 активаций ульты урон даймё увеличивается на 200% — затянутый бой крайне опасен, добивайте до пятой ульты. Иммунен к эффектам, повышающим стоимость божественности.'},
+  {kind:'Пассивка', name:'Мифическая стойкость', icon:'https://godforgedb.app/images/bosses/abilities/icon-boss-mythic-resilience.png',
+   text:'Входящий урон от [Кислоты], [Пламени] и [Кровотечения] снижен на 75% — не стройте урон на этих эффектах. Иммунен к блоку ядра, ульты и пассивки, а также к [Очарованию].'}
+ ],
+ guardians:[
+  {name:'Desecrated Acolyte', img:'https://godforgedb.app/images/bosses/guardians/desecrated-acolyte.webp',
+   stats:{hp:'5 100', atk:'340', def:'190', spd:'100', fth:'0', acc:'30', res:'10', cri:'10%', cdmg:'50%'},
+   abilities:[
+    {kind:'Базовая', name:'Осквернённый выпад', icon:'https://godforgedb.app/images/bosses/abilities/icon-desecrated-acolyte-basic.png',
+     text:'Атака по 1 врагу (400% АТК) и накладывает [Повышение скорости III] на The Desecrated Daimyo на 2 хода — усиливает его контратаку.'},
+    {kind:'Пассивка', name:'Павший страж', icon:'https://godforgedb.app/images/bosses/abilities/icon-desecrated-acolyte-passive.png',
+     text:'При гибели Desecrated Acolyte стоимость божественности The Desecrated Daimyo повышается на 1000 — его смерть играет боссу на руку.'}
+   ]},
+  {name:'Desecrated Guard', img:'https://godforgedb.app/images/bosses/guardians/desecrated-guard.webp',
+   stats:{hp:'5 100', atk:'340', def:'190', spd:'100', fth:'0', acc:'30', res:'30', cri:'10%', cdmg:'50%'},
+   abilities:[
+    {kind:'Базовая', name:'Воздушный удар', icon:'https://godforgedb.app/images/bosses/abilities/icon-desecrated-guard-basic.png',
+     text:'Атака по 1 врагу (400% АТК) и накладывает [Повышение веры III] на The Desecrated Daimyo на 2 хода.'},
+    {kind:'Пассивка', name:'Павший страж', icon:'https://godforgedb.app/images/bosses/abilities/icon-desecrated-guard-passive.png',
+     text:'При гибели Desecrated Guard божественность The Desecrated Daimyo обнуляется — его смерть сильно ослабляет босса, выбирайте момент добивания.'}
+   ]}
+ ],
+ rewards:[
+  {icon:'https://godforgedb.app/images/rewards/ICON_Gold.png', name:'Золото', qty:'600'},
+  {icon:'https://godforgedb.app/images/rewards/ICON_MEDAL_3Affinities.png', name:'Медаль подземелья', qty:'1'},
+  {icon:'https://godforgedb.app/images/rewards/ICON_AlchemyStone_LesserEternal.png', name:'Малый камень вечности', qty:'1\u20133'}
+ ]
+}
+];const _rw1=[{icon:'https://godforgedb.app/images/rewards/ICON_Gold.png',name:'Золото',qty:'600'},{icon:'https://godforgedb.app/images/rewards/ICON_MEDAL_3Affinities.png',name:'Медаль подземелья',qty:'1'},{icon:'https://godforgedb.app/images/rewards/ICON_AlchemyStones_LesserStrength.png',name:'Малый камень силы',qty:'1\u20133'}];
 BOSSES[0].stages={
   1:{lvl:'Lv. 10 \u00B7 Ранг 1',hp:'63 750',atk:'510',def:'450',spd:'120',fth:'135',acc:'30',res:'0',cri:'10%',cdmg:'50%',asc:'0',rw:_rw1},
   2:{lvl:'Lv. 12 \u00B7 Ранг 2',hp:'73 953',atk:'592',def:'524',spd:'120',fth:'135',acc:'30',res:'0',cri:'10%',cdmg:'50%',asc:'0'},
@@ -1799,6 +1850,21 @@ BOSSES[2].stages={
   10:{lvl:'Lv. 120 \u00B7 Ранг 6 \u00B7 Возр. 6',hp:'354 168',atk:'2 833',def:'3 778',spd:'120',fth:'192',acc:'120',res:'80',cri:'150%',cdmg:'110%',asc:'6'},
   11:{lvl:'Lv. 150 \u00B7 Ранг 6 \u00B7 Возр. 6',hp:'463 859',atk:'3 711',def:'4 948',spd:'120',fth:'192',acc:'160',res:'90',cri:'190%',cdmg:'130%',asc:'6'},
   12:{lvl:'Lv. 180 \u00B7 Ранг 6 \u00B7 Возр. 6',hp:'607 524',atk:'4 860',def:'6 480',spd:'120',fth:'192',acc:'160',res:'90',cri:'190%',cdmg:'150%',asc:'6'}
+};
+const _rwD=[{icon:'https://godforgedb.app/images/rewards/ICON_Gold.png',name:'Золото',qty:'600'},{icon:'https://godforgedb.app/images/rewards/ICON_MEDAL_3Affinities.png',name:'Медаль подземелья',qty:'1'},{icon:'https://godforgedb.app/images/rewards/ICON_AlchemyStone_LesserEternal.png',name:'Малый камень вечности',qty:'1\u20133'}];
+BOSSES[3].stages={
+  1:{lvl:'Lv. 10 · Ранг 1',hp:'63 750',atk:'595',def:'410',spd:'100',fth:'135',acc:'30',res:'0',cri:'10%',cdmg:'50%',asc:'0',rw:_rwD},
+  2:{lvl:'Lv. 12 · Ранг 2',hp:'73 953',atk:'690',def:'477',spd:'100',fth:'135',acc:'30',res:'0',cri:'10%',cdmg:'50%',asc:'0'},
+  3:{lvl:'Lv. 15 · Ранг 2',hp:'86 654',atk:'808',def:'539',spd:'100',fth:'135',acc:'30',res:'10',cri:'10%',cdmg:'50%',asc:'0'},
+  4:{lvl:'Lv. 18 · Ранг 2',hp:'95 897',atk:'895',def:'597',spd:'100',fth:'135',acc:'30',res:'10',cri:'10%',cdmg:'50%',asc:'0'},
+  5:{lvl:'Lv. 25 · Ранг 3 · Возр. 2',hp:'140 921',atk:'1 315',def:'831',spd:'100',fth:'144',acc:'50',res:'20',cri:'60%',cdmg:'70%',asc:'2'},
+  6:{lvl:'Lv. 40 · Ранг 4 · Возр. 2',hp:'212 095',atk:'1 980',def:'1 250',spd:'100',fth:'144',acc:'50',res:'20',cri:'60%',cdmg:'70%',asc:'2'},
+  7:{lvl:'Lv. 60 · Ранг 6 · Возр. 4',hp:'206 469',atk:'1 927',def:'2 312',spd:'100',fth:'144',acc:'90',res:'40',cri:'110%',cdmg:'90%',asc:'4'},
+  8:{lvl:'Lv. 80 · Ранг 6 · Возр. 6',hp:'247 157',atk:'2 307',def:'2 768',spd:'100',fth:'144',acc:'90',res:'40',cri:'110%',cdmg:'90%',asc:'6'},
+  9:{lvl:'Lv. 100 · Ранг 6 · Возр. 6',hp:'295 863',atk:'2 761',def:'3 314',spd:'100',fth:'144',acc:'120',res:'80',cri:'150%',cdmg:'110%',asc:'6'},
+  10:{lvl:'Lv. 120 · Ранг 6 · Возр. 6',hp:'354 168',atk:'3 306',def:'3 967',spd:'100',fth:'144',acc:'120',res:'80',cri:'150%',cdmg:'110%',asc:'6'},
+  11:{lvl:'Lv. 150 · Ранг 6 · Возр. 6',hp:'463 859',atk:'4 329',def:'5 195',spd:'100',fth:'144',acc:'160',res:'90',cri:'190%',cdmg:'130%',asc:'6'},
+  12:{lvl:'Lv. 180 · Ранг 6 · Возр. 6',hp:'607 524',atk:'5 670',def:'6 804',spd:'100',fth:'144',acc:'160',res:'90',cri:'190%',cdmg:'150%',asc:'6'}
 };
 const CLANBOSS = {id:'chronos', emoji:'⏳', name:'Chronos — клановый босс', tagline:'Бессмертен. Побеждает не урон, а дисциплина клана',
  core:'ОЗ у Хроноса нет в привычном смысле: урон клана наполняет шкалу «Эпоха». Сродство босса меняется ежедневно — состав под каждое сродство собирается заново.',
