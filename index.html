@@ -289,7 +289,7 @@ tr:hover td{background:#ffffff06}
   </section>
   <section class="tab" id="tab-Боссы">
     <div class="subtabs" id="bossSubTabs"></div>
-    <div id="bossPane"></div>
+    <div id="sub-boss-asc" class="subpane"></div>
   </section>
   <section class="tab" id="tab-Клан БОСС">
     <div id="clanPane"></div>
@@ -2239,14 +2239,29 @@ function pickGear(i){ curGear=i; LS.set('gearSub',i);
   window[GEARS[i][2]](); document.getElementById(GEARS[i][1]).style.display='block';
   subsMark($('#gearSubTabs'),i);
 }
+/* подгруппы боссов — как в Снаряжении */
+const BOSSGROUPS=[['Вознесение','sub-boss-asc','renderAscBosses']];
+function buildBossSubs(){
+  $('#bossSubTabs').innerHTML=BOSSGROUPS.map(g=>`<button data-t="${g[0]}" onclick="pickBossGroup(BOSSGROUPS.findIndex(x=>x[0]==='${g[0]}'))">${g[0]}</button>`).join('');
+  pickBossGroup(LS.get('bossSub',0));
+}
+function pickBossGroup(i){
+  if(!(i>=0&&i<BOSSGROUPS.length)) i=0;
+  curBoss=i; LS.set('bossSub',i);
+  BOSSGROUPS.forEach(g=>document.getElementById(g[1]).style.display='none');
+  window[BOSSGROUPS[i][2]](); document.getElementById(BOSSGROUPS[i][1]).style.display='block';
+  subsMark($('#bossSubTabs'),i);
+}
+function renderAscBosses(){
+  $('#sub-boss-asc').innerHTML='<div class="bgrid">'+BOSSES.map(bossCard).join('')+'</div>';
+}
 function renderBosses(){
   if(!BOSSES.length){
     $('#bossSubTabs').innerHTML='';
-    $('#bossPane').innerHTML='<div class="panel"><h3>Боссы</h3><p class="muted">Раздел в наполнении. Карточки боссов добавим заново — по механикам со страниц godforge.gg.</p></div>';
+    $('#sub-boss-asc').innerHTML='<div class="panel"><h3>Боссы</h3><p class="muted">Раздел в наполнении. Карточки боссов добавим заново — по механикам со страниц godforge.gg.</p></div>';
     return;
   }
-  $('#bossSubTabs').innerHTML='';
-  $('#bossPane').innerHTML='<div class="bgrid">'+BOSSES.map(bossCard).join('')+'</div>';
+  buildBossSubs();
 }function renderClanBoss(){
   $('#clanPane').innerHTML=bossPanel(CLANBOSS); bindNotes($('#clanPane'));
 }
