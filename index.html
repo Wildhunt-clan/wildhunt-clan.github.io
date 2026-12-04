@@ -291,6 +291,9 @@ tr:hover td{background:#ffffff06}
     <div class="subtabs" id="bossSubTabs"></div>
     <div id="bossPane"></div>
   </section>
+  <section class="tab" id="tab-Вознесение">
+    <div id="ascPane"></div>
+  </section>
   <section class="tab" id="tab-Клан БОСС">
     <div id="clanPane"></div>
   </section>
@@ -355,7 +358,7 @@ function heroChip(name){
 }
 
 /* ---------- вкладки ---------- */
-const NAV = ['Главная','Состав','Герои','Боссы','Клан БОСС','Снаряжение','События'];
+const NAV = ['Главная','Состав','Герои','Боссы','Вознесение','Клан БОСС','Снаряжение','События'];
 let curTab = 'Главная';
 function showTab(name){
   curTab = name;
@@ -366,6 +369,7 @@ function showTab(name){
   if(name==='События') renderEvents();
   if(name==='Герои'){ renderHeroGrid(); renderTier(); buildHeroSubs(); }
   if(name==='Боссы') renderBosses();
+  if(name==='Вознесение') renderAscension();
   if(name==='Клан БОСС') renderClanBoss();
   if(name==='Снаряжение') buildGear();
   if(name==='Главная') renderHome();
@@ -384,6 +388,7 @@ const NAVICON={
  'Состав':'<svg class="navicon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4l16 16M20 4L4 20"/></svg>',
  'Герои':'<svg class="navicon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2l2.6 6.6H21l-5.2 4.6L17.6 20 12 16.4 6.4 20l1.8-6.8L3 8.6h6.4z"/></svg>',
  'Боссы':'<svg class="navicon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/><circle cx="9.5" cy="11" r="1" fill="currentColor"/><circle cx="14.5" cy="11" r="1" fill="currentColor"/><path d="M10 19v2M14 19v2"/></svg>',
+ 'Вознесение':'<svg class="navicon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>',
  'Клан БОСС':'<svg class="navicon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>',
  'Снаряжение':'<svg class="navicon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M4.9 4.9l2.9 2.9M16.2 16.2l2.9 2.9M19.1 4.9l-2.9 2.9M7.8 16.2l-2.9 2.9"/></svg>',
  'События':'<svg class="navicon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>'
@@ -1766,57 +1771,6 @@ const BOSSES = [
   {icon:'https://godforgedb.app/images/rewards/ICON_AlchemyStones_LesserWisdom.png', name:'Малый камень мудрости', qty:'1\u20133'}
  ]
 }
-,
-{id:'desecrated_daimyo', emoji:'\u2694', name:'The Desecrated Daimyo — Annwn', shortName:'The Desecrated Daimyo',
- sub:'Annwn \u00B7 Башня Испытаний',
- tagline:'Босс Башни Испытаний. Барьер — его топливо: не давайте боссу повесить щит, а стражей убивайте в правильном порядке',
- img:'https://godforgedb.app/images/bosses/art/the-desecrated-daimyo.webp', img2:'https://godforgedb.app/images/bosses/dungeon-cards/annwn.webp',
- core:'Босс Башни Испытаний (Annwn, подземелье Вознесения, сродство «Вечность»). Стадия 1: ОЗ 63 750, атака 595, защита 410, скорость 100; в бой идут 5 героев против босса и двух стражей (Desecrated Acolyte и Desecrated Guard). Главная опасность — ульт: он снимает с себя дебафы, ставит Барьер и дешевеет на 500 за каждый каст, а под Барьером лечится и копит божественность. Душите его до ульты и следите за порядком убийства стражей.',
- stats:{lvl:'Lv. 10 \u00B7 Ранг 1', hp:'63 750', atk:'595', def:'410', spd:'100', fth:'135', acc:'30', res:'0', cri:'10%', cdmg:'50%'},
- abilities:[
-  {kind:'Базовая', name:'Клинок покорителя', icon:'https://godforgedb.app/images/bosses/abilities/icon-the-desecrated-daimyo-basic.png',
-   text:'Атака по всем врагам (250% АТК) и накладывает [Понижение веры III] на 1 ход. Понижение веры режет набор ультового заряда ваших героев — база босса тормозит всю ротацию команды.'},
-  {kind:'Ядро', name:'Указ Даймё', cd:'3', icon:'https://godforgedb.app/images/bosses/abilities/icon-the-desecrated-daimyo-core.png',
-   text:'Атака по всем врагам (250% АТК) и накладывает [Понижение скорости III] на 2 хода. В связке с Понижением веры босс целенаправленно останавливает ходы команды — нужна чистка дебафов или запас сопротивления.'},
-  {kind:'Пассивка', name:'Осквернённое прорицание', tier:'Тир 1 \u00B7 Lv. 1\u201324', icon:'https://godforgedb.app/images/bosses/abilities/icon-the-desecrated-daimyo-desecrated-divination.png',
-   text:'Пока Даймё под [Барьером], каждая атака по нему даёт ему +200 божественности и лечит на 10% макс. ОЗ. Иммунен к [Отключению]. Барьер нельзя давать стоять — он кормит босса ультой. Тиры: Тир 1 — Lv. 1\u201324, Тир 2 — 25\u201399, Тир 3 — 100+.'},
-  {kind:'Пассивка', name:'Неумолимый удар', tier:'Тир 1 \u00B7 Lv. 1\u201324', icon:'https://godforgedb.app/images/bosses/abilities/icon-the-desecrated-daimyo-relentless-strike.png',
-   text:'Пока Даймё под [Барьером], при получении урона активирует базовую атаку. Шанс активации снижен на 100%, если на боссе нет [Повышения скорости] или [Повышения веры] — без бафов стражей контратаки нет. Тиры: Тир 1 — Lv. 1\u201324, Тир 2 — 25\u201399, Тир 3 — 100+.'},
-  {kind:'Ульта', name:'Вечная скверна', cost:'4000', icon:'https://godforgedb.app/images/bosses/abilities/icon-the-desecrated-daimyo-ultimate.png',
-   text:'Снимает с себя все дебафы и ставит [Барьер] 30% макс. ОЗ, а стоимость божественности ульты снижается на 500. Каждый каст делает следующую ульту ближе: затянете бой — босс начнёт кастовать её без остановки.'},
-  {kind:'Пассивка', name:'Мифический дух', tier:'Тир 1 \u00B7 Lv. 1\u201339', icon:'https://godforgedb.app/images/bosses/abilities/icon-boss-mythic-spirit.png',
-   text:'Эффекты снижения божественности дают боссу 1 стак [Тайной эгиды I] — срезать его божественность спамом невыгодно. Тиры: Тир 1 — Lv. 1\u201339, Тир 2 — 40\u2013129, Тир 3 — 130+.'},
-  {kind:'Пассивка', name:'Мифический темп', tier:'Тир 1 \u00B7 Lv. 1\u201339', icon:'https://godforgedb.app/images/bosses/abilities/icon-boss-mythic-tempo.png',
-   text:'Эффекты срезания шкалы хода дают боссу 1 стак [Временной эгиды I]. Тиры: Тир 1 — Lv. 1\u201339, Тир 2 — 40\u2013129, Тир 3 — 130+.'},
-  {kind:'Пассивка', name:'Ярость', icon:'https://godforgedb.app/images/bosses/abilities/icon-boss-wrath.png',
-   text:'После 5 активаций ульты урон босса увеличивается на 200% — бой нельзя затягивать. Иммунен к эффектам, повышающим стоимость божественности.'},
-  {kind:'Пассивка', name:'Мифическая стойкость', icon:'https://godforgedb.app/images/bosses/abilities/icon-boss-mythic-resilience.png',
-   text:'Входящий урон от [Кислоты], [Пламени I\u2013III] и [Кровотечения] снижен на 75% — не стройте урон на этих эффектах. Иммунен к блоку ядра, ульты и пассивки, а также к [Очарованию].'}
- ],
- guardians:[
-  {name:'Desecrated Acolyte', img:'https://godforgedb.app/images/bosses/guardians/desecrated-acolyte.webp',
-   stats:{hp:'5 100', atk:'340', def:'190', spd:'100', fth:'0', acc:'30', res:'10', cri:'10%', cdmg:'50%'},
-   abilities:[
-    {kind:'Базовая', name:'Осквернённый натиск', icon:'https://godforgedb.app/images/bosses/abilities/icon-desecrated-acolyte-basic.png',
-     text:'Атака по 1 врагу (400% АТК) и накладывает [Повышение скорости III] на Даймё на 2 хода — эти бафы открывают боссу контратаку под Барьером.'},
-    {kind:'Пассивка', name:'Павший страж', icon:'https://godforgedb.app/images/bosses/abilities/icon-desecrated-acolyte-passive.png',
-     text:'При гибели послушника стоимость божественности ульты Даймё увеличивается на 1000 — его смерть тормозит босса. Убивайте послушника первым.'}
-   ]},
-  {name:'Desecrated Guard', img:'https://godforgedb.app/images/bosses/guardians/desecrated-guard.webp',
-   stats:{hp:'5 100', atk:'340', def:'190', spd:'100', fth:'0', acc:'30', res:'30', cri:'10%', cdmg:'50%'},
-   abilities:[
-    {kind:'Базовая', name:'Удар с воздуха', icon:'https://godforgedb.app/images/bosses/abilities/icon-desecrated-guard-basic.png',
-     text:'Атака по 1 врагу (400% АТК) и накладывает [Повышение веры III] на Даймё на 2 хода.'},
-    {kind:'Пассивка', name:'Павший страж', icon:'https://godforgedb.app/images/bosses/abilities/icon-desecrated-guard-passive.png',
-     text:'При гибели стража божественность Даймё обнуляется — это бесценно в правильный момент. Держите его до тех пор, пока босс не накопит на ульту, и обнуляйте метр.'}
-   ]}
- ],
- rewards:[
-  {icon:'https://godforgedb.app/images/rewards/ICON_Gold.png', name:'Золото', qty:'600'},
-  {icon:'https://godforgedb.app/images/rewards/ICON_MEDAL_3Affinities.png', name:'Медаль подземелья', qty:'1'},
-  {icon:'https://godforgedb.app/images/rewards/ICON_AlchemyStones_LesserEternity.png', name:'Малый камень вечности', qty:'1\u20133'}
- ]
-}
 ];
 const _rw1=[{icon:'https://godforgedb.app/images/rewards/ICON_Gold.png',name:'Золото',qty:'600'},{icon:'https://godforgedb.app/images/rewards/ICON_MEDAL_3Affinities.png',name:'Медаль подземелья',qty:'1'},{icon:'https://godforgedb.app/images/rewards/ICON_AlchemyStones_LesserStrength.png',name:'Малый камень силы',qty:'1\u20133'}];
 BOSSES[0].stages={
@@ -2247,7 +2201,10 @@ function renderBosses(){
   }
   $('#bossSubTabs').innerHTML='';
   $('#bossPane').innerHTML='<div class="bgrid">'+BOSSES.map(bossCard).join('')+'</div>';
-}function renderClanBoss(){
+}function renderAscension(){
+  $('#ascPane').innerHTML='<div class="panel" style="margin-bottom:12px"><h3>Вознесение</h3><p class="muted">Боссы Вознесения: стадии, механики и награды. Нажмите на карточку — откроется разбор.</p></div><div class="bgrid">'+BOSSES.map(bossCard).join('')+'</div>';
+}
+function renderClanBoss(){
   $('#clanPane').innerHTML=bossPanel(CLANBOSS); bindNotes($('#clanPane'));
 }
 const HEROSUBS=[['Герои','sub-heroes','renderHeroGrid'],['Тир-лист','sub-tl','renderTier'],['Сравнение','sub-cmp','renderCompare']];
